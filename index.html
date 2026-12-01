@@ -1,0 +1,2266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confusion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,500&family=Space+Mono:wght@400;700&family=Caveat:wght@600&family=Bebas+Neue&family=Fraunces:wght@600&family=Archivo+Black&family=Lora:ital,wght@0,400;0,700;1,400&family=Pacifico&family=Permanent+Marker&family=Abril+Fatface&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+<style>
+  :root {
+    --blue: #1d4ed8;
+    --blue-d: #163a9e;
+    --blue-50: #f3f6ff;
+    --blue-100: #e3eaff;
+    --blue-200: #c7d5ff;
+    --ink: #0f1b3d;
+    --muted: #5b6b8f;
+    --line: #d9e2f7;
+    --white: #ffffff;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: Inter, system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--blue-50);
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+
+  /* ---------- Header ---------- */
+  header {
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 20;
+  }
+  .bar {
+    max-width: 1100px; margin: 0 auto; padding: 14px 16px;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+  .logo {
+    width: 34px; height: 34px; border-radius: 10px; background: var(--blue);
+    color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 19px;
+  }
+  .brand h1 { font-size: 17px; margin: 0; letter-spacing: -0.01em; }
+  .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+  nav { display: flex; gap: 4px; background: var(--blue-50); padding: 4px; border-radius: 12px; }
+  nav button {
+    border: 0; background: transparent; padding: 8px 14px; border-radius: 9px;
+    font-weight: 600; font-size: 14px; color: var(--muted); cursor: pointer;
+  }
+  nav button.active { background: var(--white); color: var(--blue); box-shadow: 0 1px 3px rgba(15,27,61,.1); }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 80px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .head-row { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .head-row h2 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+  .head-row .sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .head-row .grow { flex: 1; min-width: 200px; }
+
+  .btn {
+    border: 1px solid var(--line); background: var(--white); color: var(--ink);
+    padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 14px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--blue-200); }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.primary:hover { background: var(--blue-d); }
+  .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 6px 8px; }
+  .btn.ghost:hover { color: var(--blue); }
+  .btn:disabled { opacity: .5; cursor: default; }
+
+  .search {
+    border: 1px solid var(--line); background: var(--white); border-radius: 10px;
+    padding: 9px 12px; font-size: 14px; width: 220px; max-width: 100%;
+  }
+
+  /* ---------- Log cards ---------- */
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .kind {
+    font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--blue); background: var(--blue-100); padding: 3px 8px; border-radius: 6px; align-self: start;
+  }
+  .card .text { font-family: "Playfair Display", serif; font-size: 20px; line-height: 1.3; margin: 0; overflow-wrap: anywhere; }
+  .card .meta { font-size: 13px; color: var(--muted); margin: 0; }
+  .card .ctx { font-size: 14px; margin: 0; color: var(--ink); opacity: .85; }
+  .card .wonder { font-size: 14px; margin: 0; color: var(--blue-d); font-style: italic; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line);
+    color: var(--muted); background: var(--blue-50);
+  }
+  .card .actions { display: flex; gap: 6px; margin-top: auto; padding-top: 6px; border-top: 1px solid var(--blue-100); }
+  .card .actions .btn.primary { margin-right: auto; }
+
+  .empty {
+    text-align: center; padding: 60px 20px; background: var(--white);
+    border: 1px dashed var(--blue-200); border-radius: var(--radius); color: var(--muted);
+  }
+  .empty strong { display: block; color: var(--ink); font-size: 18px; margin-bottom: 6px; }
+
+  /* ---------- Dialog ---------- */
+  dialog {
+    border: 0; border-radius: 18px; padding: 0; width: min(560px, calc(100vw - 32px));
+    box-shadow: 0 20px 60px rgba(15,27,61,.25); color: var(--ink);
+  }
+  dialog::backdrop { background: rgba(15,27,61,.35); }
+  .dlg-head { padding: 18px 22px; border-bottom: 1px solid var(--line); display: flex; align-items: center; }
+  .dlg-head h3 { margin: 0; font-size: 18px; flex: 1; }
+  .dlg-body { padding: 18px 22px; display: grid; gap: 14px; max-height: 70vh; overflow: auto; }
+  .dlg-foot { padding: 14px 22px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; }
+  label.f { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+  label.f span.hint { font-weight: 400; color: var(--muted); }
+  .ctl textarea { resize: vertical; min-height: 60px; }
+  .ctl .inline { flex-wrap: wrap; }
+  .f input, .f textarea, .f select, .ctl select, .ctl input[type=text], .ctl textarea {
+    border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; font-size: 14px;
+    background: var(--white); width: 100%; font-weight: 400;
+  }
+  .f textarea { resize: vertical; min-height: 64px; }
+  .f input:focus, .f textarea:focus, .f select:focus, .search:focus { outline: 2px solid var(--blue-200); border-color: var(--blue); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 520px) { .row2 { grid-template-columns: 1fr; } }
+
+  .seg { display: flex; background: var(--blue-50); border-radius: 10px; padding: 3px; gap: 3px; }
+  .seg button {
+    flex: 1; border: 0; background: transparent; padding: 7px 10px; border-radius: 8px;
+    font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
+  }
+  .seg button.on { background: var(--white); color: var(--blue); box-shadow: 0 1px 3px rgba(15,27,61,.1); }
+
+  .pick { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pick button {
+    border: 1px solid var(--line); background: var(--white); border-radius: 999px;
+    padding: 5px 11px; font-size: 13px; cursor: pointer; color: var(--muted);
+  }
+  .pick button.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+  /* ---------- Mobilize ---------- */
+  .studio { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .studio { grid-template-columns: 1fr; } }
+  .panel { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .styles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 16px; }
+  @media (max-width: 600px) { .styles { grid-template-columns: repeat(3, 1fr); } }
+  .style-card {
+    border: 2px solid var(--line); background: var(--white); border-radius: 12px; padding: 6px;
+    cursor: pointer; display: grid; gap: 6px; text-align: center; font-size: 12px; font-weight: 600; color: var(--muted);
+  }
+  .style-card.on { border-color: var(--blue); color: var(--blue); }
+  .style-card canvas, .style-card .plus {
+    width: 100%; aspect-ratio: 1; border-radius: 8px; display: block; background: var(--blue-50);
+  }
+  .style-card .plus {
+    display: grid; place-items: center; font-size: 34px; font-weight: 300; color: var(--blue);
+    border: 1.5px dashed var(--blue-200);
+  }
+  .stage {
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px;
+    display: grid; place-items: center;
+  }
+  #p5stage { width: 100%; max-width: 560px; display: grid; place-items: center; }
+  #p5stage canvas { display: block; border-radius: 10px; }
+  #p5stage.card canvas { box-shadow: 0 6px 24px rgba(15,27,61,.12); }
+  .hint-live { font-size: 12px; color: var(--muted); margin-top: 10px; text-align: center; }
+  #preview { display: block; max-width: 100%; max-height: 72vh; width: auto; height: auto; border-radius: 10px; box-shadow: 0 6px 24px rgba(15,27,61,.12); }
+  .ctl { display: grid; gap: 6px; margin-bottom: 14px; font-size: 13px; font-weight: 600; }
+  .ctl .inline { display: flex; gap: 8px; align-items: center; }
+  .ctl input[type=range] { width: 100%; accent-color: var(--blue); }
+  .ctl input[type=color] { width: 40px; height: 34px; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: #fff; }
+  .ctl .check { display: flex; gap: 8px; align-items: center; font-weight: 500; }
+  .ctl .check input { accent-color: var(--blue); width: 16px; height: 16px; }
+  .divider { height: 1px; background: var(--line); margin: 6px 0 16px; }
+  .out-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .out-actions .btn { justify-content: center; }
+  .custom-only { display: none; }
+  .is-custom .custom-only { display: grid; }
+  .mood-note { font-size: 12px; color: var(--muted); font-weight: 400; }
+
+  /* ---------- Script ---------- */
+  .script-grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .script-grid { grid-template-columns: 1fr; } }
+  .checklist { display: grid; gap: 6px; max-height: 360px; overflow: auto; margin-bottom: 14px; }
+  .checklist label {
+    display: flex; gap: 8px; align-items: start; font-size: 13px; padding: 8px;
+    border-radius: 8px; border: 1px solid var(--blue-100); cursor: pointer;
+  }
+  .checklist input { accent-color: var(--blue); margin-top: 2px; }
+  .page {
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 28px; min-height: 420px; box-shadow: 0 6px 24px rgba(15,27,61,.06);
+  }
+  .page pre {
+    font-family: "Space Mono", ui-monospace, monospace; font-size: 13px; line-height: 1.55;
+    white-space: pre-wrap; margin: 0; overflow-wrap: anywhere;
+  }
+  .page .placeholder { color: var(--muted); text-align: center; padding-top: 120px; }
+  .script-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
+
+  /* ---------- Makes ---------- */
+  .makes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 16px; }
+  @media (max-width: 640px) { .makes { grid-template-columns: repeat(3, 1fr); } }
+  .makes button {
+    border: 2px solid var(--line); background: var(--white); border-radius: 12px; padding: 12px 8px;
+    cursor: pointer; display: grid; gap: 2px; justify-items: center; font-weight: 600; font-size: 14px; color: var(--ink);
+  }
+  .makes button .ico { font-size: 24px; line-height: 1.2; }
+  .makes button small { font-weight: 400; font-size: 11px; color: var(--muted); }
+  .makes button:hover { border-color: var(--blue-200); }
+  .makes button.on { border-color: var(--blue); background: var(--blue-50); color: var(--blue); }
+  .stage { gap: 0; }
+  .web-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .web-grid:empty { display: none; }
+  .web-grid .mood-note { grid-column: 1 / -1; }
+  .web-grid button { padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; aspect-ratio: 1; background: var(--blue-50); cursor: pointer; }
+  .web-grid button.on { border-color: var(--blue); }
+  .web-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* ---------- Song ---------- */
+  .song-sheet { width: 100%; max-width: 560px; padding: 8px 6px; }
+  .song-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .song-top > div { flex: 1; }
+  .song-title { font-family: "Playfair Display", serif; font-size: 26px; font-weight: 700; }
+  .sec { margin-bottom: 14px; }
+  .sec-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); margin-bottom: 4px; }
+  .ly { margin: 2px 0; font-family: "Playfair Display", serif; font-size: 18px; color: var(--ink); opacity: .75; transition: .15s; border-radius: 6px; padding: 1px 6px; }
+  .ly.now { opacity: 1; color: var(--blue); background: var(--blue-100); }
+
+  /* ---------- Today + morning ---------- */
+  .bell { padding: 8px 10px; }
+  .bell.on { background: var(--blue-100); border-color: var(--blue-200); }
+  .today {
+    background: linear-gradient(135deg, var(--blue) 0%, #3b6bff 100%); color: #fff; border-radius: var(--radius);
+    padding: 20px 22px; margin-bottom: 18px;
+  }
+  .today-label { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+  .today-text { font-family: "Playfair Display", serif; font-size: 24px; line-height: 1.3; margin: 8px 0 4px; overflow-wrap: anywhere; }
+  .today .meta { margin: 0; font-size: 13px; opacity: .8; }
+  .today-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .today .btn { border-color: rgba(255,255,255,.4); background: rgba(255,255,255,.12); color: #fff; }
+  .today .btn.primary { background: #fff; color: var(--blue); border-color: #fff; }
+  .opt { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; }
+  .opt p { margin: 0; font-size: 13px; color: var(--muted); }
+  .opt .inline { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  @keyframes flash { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 4px var(--blue-200); } }
+  .card.flash { animation: flash 1.6s ease 2; }
+
+  /* ---------- Text groups ---------- */
+  .group-row { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+  @media (max-width: 520px) { .group-row { grid-template-columns: 1fr auto; } .group-row .g-to { grid-column: 1 / -1; grid-row: 2; } }
+  .group-row input { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 14px; width: 100%; }
+  .send-list { display: grid; gap: 8px; }
+  .send-list a.btn { justify-content: space-between; text-decoration: none; }
+  .send-list a.btn span { font-weight: 400; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+  .steps { margin: 0; padding-left: 20px; font-size: 13px; color: var(--ink); display: grid; gap: 6px; }
+  details.how summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--blue); }
+  details.how[open] summary { margin-bottom: 8px; }
+
+  /* ---------- Toast ---------- */
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px;
+    opacity: 0; pointer-events: none; transition: .25s; max-width: calc(100vw - 32px); z-index: 50;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="brand">
+      <div class="logo">?</div>
+      <div>
+        <h1>Confusion</h1>
+        <p>Things that made life confusing, but better</p>
+      </div>
+    </div>
+    <nav>
+      <button data-view="log" class="active">Log</button>
+      <button data-view="mobilize">Mobilize</button>
+      <button data-view="script">Script</button>
+    </nav>
+    <button class="btn bell" id="textBtn" title="Text groups" aria-label="Text groups">💬</button>
+    <button class="btn bell" id="bellBtn" title="Morning notifications" aria-label="Morning notifications">🔔</button>
+  </div>
+</header>
+
+<main>
+  <!-- ===================== LOG ===================== -->
+  <section class="view active" id="view-log">
+    <div class="head-row">
+      <div class="grow">
+        <h2>Your log</h2>
+        <p class="sub">Quotes, situations and sights you can’t stop thinking about.</p>
+      </div>
+      <input class="search" id="search" type="search" placeholder="Search the log…">
+      <button class="btn primary" id="newBtn">+ New log</button>
+    </div>
+    <div id="todayBox"></div>
+    <div id="list" class="list"></div>
+    <div style="margin-top:22px; display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn ghost" id="exportBtn">Export log</button>
+      <button class="btn ghost" id="importBtn">Import log</button>
+      <input type="file" id="importFile" accept="application/json" hidden>
+    </div>
+  </section>
+
+  <!-- ===================== MOBILIZE ===================== -->
+  <section class="view" id="view-mobilize">
+    <div class="head-row">
+      <div class="grow">
+        <h2>Mobilize your misunderstanding</h2>
+        <p class="sub">Turn a log into something you can send: animated text, a GIF, a sticker, a poster or a song.</p>
+      </div>
+      <select class="search" id="entrySelect" style="width:280px"></select>
+    </div>
+
+    <div class="makes" id="makes">
+      <button data-make="text" class="on"><span class="ico">✨</span>Animated text<small>card or button</small></button>
+      <button data-make="gif"><span class="ico">🎞️</span>GIF<small>a looping animation</small></button>
+      <button data-make="sticker"><span class="ico">🏷️</span>Sticker<small>see-through PNG</small></button>
+      <button data-make="poster"><span class="ico">🖼️</span>Poster<small>with a picture</small></button>
+      <button data-make="song"><span class="ico">🎵</span>Song<small>lyrics and a tune</small></button>
+    </div>
+
+    <div class="studio" id="studio">
+      <div class="stage">
+        <div id="p5stage" class="card"></div>
+        <canvas id="preview" width="1080" height="1080"></canvas>
+        <div id="songSheet" class="song-sheet"></div>
+        <div class="hint-live" id="liveHint"></div>
+      </div>
+
+      <div class="panel" id="panel">
+        <!-- Sticker -->
+        <div class="ctl" data-for="sticker">
+          Sticker shape
+          <div class="seg" id="stShapeSeg">
+            <button data-v="bubble" class="on">Bubble</button>
+            <button data-v="circle">Circle</button>
+            <button data-v="burst">Burst</button>
+            <button data-v="label">Label</button>
+          </div>
+        </div>
+        <div class="ctl" data-for="sticker">
+          Tilt
+          <input type="range" id="tiltSel" min="-15" max="15" step="1" value="-4">
+        </div>
+        <div class="ctl" data-for="sticker">
+          <label class="check"><input type="checkbox" id="outlineChk" checked> White die-cut border</label>
+        </div>
+
+        <!-- Poster -->
+        <div class="ctl" data-for="poster">
+          Size
+          <div class="seg" id="ratioSeg">
+            <button data-v="4:5" class="on">Post 4:5</button>
+            <button data-v="9:16">Story 9:16</button>
+            <button data-v="2:3">Print 2:3</button>
+          </div>
+        </div>
+        <div class="ctl" data-for="poster">
+          Layout
+          <div class="seg" id="playoutSeg">
+            <button data-v="bottom" class="on">Headline</button>
+            <button data-v="center">Centered</button>
+            <button data-v="block">Photo on top</button>
+          </div>
+        </div>
+        <div class="ctl" data-for="poster">
+          Picture
+          <div class="inline">
+            <input type="text" id="webQ" placeholder="Search the web, e.g. moon" style="flex:1; min-width:120px">
+            <button class="btn" id="webGo">Search</button>
+          </div>
+          <div class="web-grid" id="webGrid"></div>
+          <div class="inline">
+            <button class="btn" id="posterUpload">Upload your own</button>
+            <button class="btn ghost" id="posterClear" style="display:none">Remove picture</button>
+          </div>
+          <input type="file" id="posterFile" accept="image/*" hidden>
+          <span class="mood-note" id="webNote">Web pictures are free-to-use photos from Openverse. The photographer is credited on the poster.</span>
+        </div>
+        <div class="ctl" data-for="poster" id="fadeRow">
+          Picture fade
+          <input type="range" id="fadeSel" min="0" max="0.9" step="0.05" value="0.5">
+        </div>
+
+        <!-- Song -->
+        <div class="ctl" data-for="song">
+          Genre
+          <select id="songGenre">
+            <option value="pop">Bubblegum pop</option>
+            <option value="lullaby">Lullaby</option>
+            <option value="blues">Blues</option>
+            <option value="shanty">Sea shanty</option>
+            <option value="punk">Punk</option>
+          </select>
+        </div>
+        <div class="ctl" data-for="song">
+          Tempo
+          <input type="range" id="songTempo" min="0.75" max="1.4" step="0.05" value="1">
+        </div>
+        <div class="ctl" data-for="song">
+          <label class="check"><input type="checkbox" id="songVoice" checked> Read the words aloud while it plays</label>
+          <span class="mood-note">The robot choir “sings” the tune in the download too. The spoken words only play here.</span>
+        </div>
+        <div class="ctl" data-for="song">
+          <button class="btn" id="songNew">🎲 New tune and lyrics</button>
+        </div>
+
+        <!-- Shared type controls -->
+        <div class="ctl" data-for="text gif sticker poster">
+          Typography
+          <select id="fontSel"></select>
+        </div>
+        <div class="ctl" data-for="text gif sticker poster">
+          Style
+          <div class="seg" id="italicSeg">
+            <button data-v="normal" class="on">Regular</button>
+            <button data-v="italic">Italic</button>
+          </div>
+        </div>
+        <div class="ctl" data-for="text gif sticker poster">
+          Text size
+          <input type="range" id="sizeSel" min="0.6" max="1.4" step="0.05" value="1">
+        </div>
+        <div class="ctl" data-for="text gif sticker poster">
+          Line spacing
+          <input type="range" id="lhSel" min="0.8" max="2" step="0.05" value="1.2">
+        </div>
+        <div class="ctl" data-for="text gif sticker poster">
+          Letter spacing
+          <input type="range" id="lsSel" min="-0.05" max="0.3" step="0.01" value="0">
+        </div>
+        <div class="ctl" data-for="text gif sticker poster">
+          Alignment
+          <div class="seg" id="alignSeg">
+            <button data-v="left">Left</button>
+            <button data-v="center" class="on">Center</button>
+            <button data-v="right">Right</button>
+          </div>
+        </div>
+        <div class="ctl" data-for="text gif sticker poster">
+          Colors
+          <div class="inline">
+            <input type="color" id="bgCol" value="#ffffff" title="Background">
+            <input type="color" id="fgCol" value="#0f1b3d" title="Text">
+            <span class="mood-note" id="colNote">Background · Text</span>
+          </div>
+        </div>
+        <div class="ctl" data-for="text gif poster">
+          <label class="check"><input type="checkbox" id="attribChk" checked> Show who / where / when</label>
+        </div>
+
+        <!-- Motion (animated text + GIF) -->
+        <div class="ctl" data-for="text gif">
+          Animation
+          <select id="animSel">
+            <option value="wave">Wave</option>
+            <option value="bounce">Bounce</option>
+            <option value="typewriter">Typewriter</option>
+            <option value="fade">Fade in</option>
+            <option value="float">Float</option>
+            <option value="pulse">Pulse</option>
+            <option value="spin">Spin</option>
+            <option value="jitter">Jitter</option>
+            <option value="rainbow">Rainbow</option>
+            <option value="none">None (still)</option>
+          </select>
+        </div>
+        <div class="ctl" data-for="text gif">
+          Speed
+          <input type="range" id="speedSel" min="0.25" max="3" step="0.05" value="1">
+        </div>
+        <div class="ctl" data-for="text gif" id="shapeRow">
+          Background shape
+          <select id="shapeSel">
+            <option value="none">None</option>
+            <option value="bubble">Speech bubble</option>
+            <option value="dots">Dots</option>
+            <option value="stripes">Stripes</option>
+            <option value="frame">Frame</option>
+          </select>
+        </div>
+        <div class="ctl" data-for="text">
+          Interaction <span class="mood-note">What happens when someone touches it</span>
+          <select id="interactSel">
+            <option value="repel">Letters run from the cursor</option>
+            <option value="attract">Letters follow the cursor</option>
+            <option value="grow">Letters grow on hover</option>
+            <option value="scatter">Click to scatter</option>
+            <option value="none">None</option>
+          </select>
+        </div>
+        <div class="ctl" data-for="text">
+          Make it a
+          <div class="seg" id="layoutSeg">
+            <button data-v="card" class="on">Card</button>
+            <button data-v="button">Button</button>
+          </div>
+        </div>
+        <div class="ctl" data-for="text" id="linkRow">
+          Button link <span class="mood-note">Optional. Opens when the button is clicked.</span>
+          <input type="text" id="linkIn" placeholder="https://…">
+        </div>
+
+        <div class="divider"></div>
+        <div class="out-actions">
+          <button class="btn" id="copyBtn">Copy</button>
+          <button class="btn" id="saveBtn">Save</button>
+          <button class="btn primary" id="shareBtn">Share</button>
+        </div>
+      </div>
+    </div>
+    <div id="mobilizeEmpty" class="empty" style="display:none">
+      <strong>Nothing to mobilize yet</strong>
+      Log a confusing quote first, then come back here.
+    </div>
+  </section>
+
+  <!-- ===================== SCRIPT ===================== -->
+  <section class="view" id="view-script">
+    <div class="head-row">
+      <div class="grow">
+        <h2>Create a script</h2>
+        <p class="sub">Collect your confusing moments into a short script of misunderstandings.</p>
+      </div>
+    </div>
+    <div class="script-grid">
+      <div class="panel">
+        <div class="ctl">
+          Include
+          <div class="inline" style="gap:4px">
+            <button class="btn ghost" id="allBtn">All</button>
+            <button class="btn ghost" id="noneBtn">None</button>
+          </div>
+        </div>
+        <div class="checklist" id="checklist"></div>
+        <div class="ctl">
+          Genre
+          <select id="genreSel">
+            <option value="comedy">Absurd comedy</option>
+            <option value="noir">Noir mystery</option>
+            <option value="drama">Earnest drama</option>
+            <option value="doc">Nature documentary</option>
+          </select>
+        </div>
+        <button class="btn primary" id="writeBtn" style="width:100%; justify-content:center">Write the script</button>
+      </div>
+      <div>
+        <div class="script-actions" id="scriptActions" style="display:none">
+          <button class="btn" id="rewriteBtn">↻ Rewrite</button>
+          <button class="btn" id="copyScriptBtn">Copy</button>
+          <button class="btn" id="saveScriptBtn">Save .txt</button>
+          <button class="btn primary" id="shareScriptBtn">Share</button>
+        </div>
+        <div class="page"><pre id="scriptOut"></pre><div class="placeholder" id="scriptPh">Pick some logs and a genre, then write.</div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ===================== ENTRY DIALOG ===================== -->
+<dialog id="dlg">
+  <form method="dialog" id="entryForm">
+    <div class="dlg-head"><h3 id="dlgTitle">New log</h3><button class="btn ghost" value="cancel" formnovalidate>✕</button></div>
+    <div class="dlg-body">
+      <div class="seg" id="kindSeg">
+        <button type="button" data-v="quote" class="on">Quote</button>
+        <button type="button" data-v="situation">Situation</button>
+        <button type="button" data-v="sight">Sight</button>
+      </div>
+      <label class="f"><span id="textLabel">What was said?</span>
+        <textarea id="fText" required rows="3" placeholder="“The moon is basically a big rock with commitment issues.”"></textarea>
+      </label>
+      <div class="row2">
+        <label class="f">Who said it? <input id="fWho" placeholder="A barista, my uncle, a stranger…"></label>
+        <label class="f">When? <input id="fDate" type="date"></label>
+      </div>
+      <label class="f">Where? <input id="fWhere" placeholder="The 6 train, the office kitchen…"></label>
+      <label class="f">Context <span class="hint">What was happening around it?</span>
+        <textarea id="fContext" rows="2" placeholder="We were waiting in line and nobody had asked."></textarea>
+      </label>
+      <div class="f" style="display:grid; gap:6px; font-size:13px; font-weight:600">Why it stuck
+        <div class="pick" id="reasonPick"></div>
+      </div>
+      <label class="f">What do you want to know? <span class="hint">optional</span>
+        <input id="fWonder" placeholder="Is that true? What happened next?">
+      </label>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn primary" id="saveEntry" value="save">Save log</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ===================== TEXT GROUPS DIALOG ===================== -->
+<dialog id="tdlg">
+  <form method="dialog">
+    <div class="dlg-head"><h3>Text your groups</h3><button class="btn ghost" value="cancel">✕</button></div>
+    <div class="dlg-body">
+      <p class="mood-note" style="margin:0; font-size:14px">When something strange happens, send it to the people who’d appreciate it.</p>
+      <div class="opt">
+        <strong>Your groups</strong>
+        <p>Phone numbers or iMessage emails, separated by commas.</p>
+        <div id="groupRows" style="display:grid; gap:8px"></div>
+        <div><button type="button" class="btn" id="addGroup">+ Add a group</button></div>
+      </div>
+      <div class="opt">
+        <strong>After I log something new</strong>
+        <label class="check" style="display:flex; gap:8px; align-items:center; font-size:14px"><input type="checkbox" id="tAsk" checked style="accent-color:var(--blue)"> Ask which group to text</label>
+        <p>Only for logs tagged (leave all off to include every log):</p>
+        <div class="pick" id="tOnly"></div>
+      </div>
+      <div class="opt">
+        <strong>Send automatically with Apple Shortcuts</strong>
+        <p>For iPhone and Mac. Each new log goes straight to your group chat without tapping Send.</p>
+        <label class="check" style="display:flex; gap:8px; align-items:center; font-size:14px"><input type="checkbox" id="tAuto" style="accent-color:var(--blue)"> Send new logs automatically</label>
+        <label class="f">Shortcut name <input id="tShortcut" value="Confusion"></label>
+        <details class="how">
+          <summary>How to set up the Shortcut (2 minutes)</summary>
+          <ol class="steps">
+            <li>Open the <b>Shortcuts</b> app and make a new shortcut. Name it exactly <b id="tNameEcho">Confusion</b>.</li>
+            <li>Add the <b>Send Message</b> action.</li>
+            <li>Set the message to <b>Shortcut Input</b>, and the recipients to your group chat or the people in your group.</li>
+            <li>Expand <b>Send Message</b> and turn off <b>Show When Run</b>, so it sends without asking.</li>
+            <li>Come back here and press <b>Test the Shortcut</b>. The first time, Shortcuts asks permission. Choose <b>Always Allow</b>.</li>
+          </ol>
+          <p style="margin-top:8px">On iPhone, Confusion has to be opened from a web address rather than a file on your computer.</p>
+        </details>
+        <div><button type="button" class="btn" id="tTest">Test the Shortcut</button></div>
+      </div>
+    </div>
+    <div class="dlg-foot"><button class="btn primary" value="done">Done</button></div>
+  </form>
+</dialog>
+
+<!-- ===================== SEND SHEET ===================== -->
+<dialog id="sdlg">
+  <form method="dialog">
+    <div class="dlg-head"><h3>Send this to…</h3><button class="btn ghost" value="cancel">✕</button></div>
+    <div class="dlg-body">
+      <label class="f">Message <span class="hint">Edit it before sending if you like.</span>
+        <textarea id="sMsg" rows="6"></textarea>
+      </label>
+      <div class="send-list" id="sList"></div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn ghost" id="sCopy">Copy message</button>
+      <button class="btn" value="cancel">Not now</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ===================== MORNING DIALOG ===================== -->
+<dialog id="mdlg">
+  <form method="dialog">
+    <div class="dlg-head"><h3>Morning confusion</h3><button class="btn ghost" value="cancel">✕</button></div>
+    <div class="dlg-body">
+      <p class="mood-note" style="margin:0; font-size:14px">Each morning, one of your logged moments comes back to you. Every log shows up once before any repeats.</p>
+      <label class="f">What time? <input type="time" id="mTime" value="08:00"></label>
+      <div class="opt">
+        <strong>Browser notification</strong>
+        <p>Pops up at your time while Confusion is open in a tab. If you missed it, it arrives the next time you open the app.</p>
+        <div class="inline"><button type="button" class="btn primary" id="mOn">Turn on</button><span class="mood-note" id="mStatus"></span></div>
+      </div>
+      <div class="opt">
+        <strong>Calendar alerts</strong>
+        <p>Works even when the app is closed, including on your phone. Downloads a calendar file with a different confusion for each of the next 30 mornings. Open it to add them to Apple, Google or Outlook Calendar.</p>
+        <div class="inline"><button type="button" class="btn" id="mIcs">Add to calendar (.ics)</button></div>
+      </div>
+      <div><button type="button" class="btn ghost" id="mTest">Send me today’s now</button></div>
+    </div>
+    <div class="dlg-foot"><button class="btn primary" value="done">Done</button></div>
+  </form>
+</dialog>
+
+<div id="toast"></div>
+
+<script>
+/* =========================================================
+   Data
+   ========================================================= */
+const KEY = 'love-and-confusion.v1';
+const REASONS = ['Funny', 'Absurd', 'Out of context', 'Puzzling', 'Profound', 'Overheard', 'Want to know more'];
+const FONTS = [
+  ['Serif', [['Playfair Display', 700], ['Fraunces', 600], ['Lora', 700], ['DM Serif Display', 400], ['Cormorant Garamond', 600], ['Libre Baskerville', 700], ['Merriweather', 700], ['Bodoni Moda', 700], ['Abril Fatface', 400]]],
+  ['Sans', [['Inter', 700], ['Montserrat', 800], ['Poppins', 700], ['Space Grotesk', 700], ['Rubik', 700], ['Syne', 800], ['Unbounded', 700], ['Archivo Black', 400], ['Oswald', 600], ['Anton', 400], ['Bebas Neue', 400], ['Righteous', 400], ['Comfortaa', 700], ['Fredoka', 600]]],
+  ['Mono', [['Space Mono', 700], ['Courier Prime', 700], ['IBM Plex Mono', 600], ['Chakra Petch', 600]]],
+  ['Handwritten', [['Caveat', 600], ['Pacifico', 400], ['Dancing Script', 700], ['Satisfy', 400], ['Lobster', 400], ['Permanent Marker', 400], ['Shadows Into Light', 400], ['Indie Flower', 400], ['Gloria Hallelujah', 400], ['Amatic SC', 700]]],
+  ['Display', [['Bungee', 400], ['Bangers', 400], ['Shrikhand', 400], ['Monoton', 400], ['Press Start 2P', 400], ['Silkscreen', 400], ['Creepster', 400], ['Rubik Glitch', 400], ['Rampart One', 400]]],
+].flatMap(([group, list]) => list.map(([name, w]) => ({ name, w, group })));
+function fontsHref(list) {
+  return 'https://fonts.googleapis.com/css2?' + list.map(f => 'family=' + f.name.replace(/ /g, '+') + (f.w !== 400 ? ':wght@' + f.w : '')).join('&') + '&display=swap';
+}
+document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${fontsHref(FONTS)}">`);
+
+const today = () => new Date().toISOString().slice(0, 10);
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+const SAMPLES = [
+  { kind: 'quote', text: 'I don’t trust stairs. They’re always up to something.', who: 'Man at the bus stop', where: 'Bus stop on 5th', date: today(), context: 'He said it to nobody in particular, then got on the wrong bus.', reasons: ['Funny', 'Overheard'], wonder: 'Was he okay? Where was he going?' },
+  { kind: 'situation', text: 'A woman was walking a cat on a leash, and the cat was clearly the one in charge.', who: '', where: 'The park', date: today(), context: 'Sunday afternoon, everyone pretending not to stare.', reasons: ['Absurd'], wonder: 'How do you train a cat to do that?' },
+  { kind: 'quote', text: 'Never put your feelings in the freezer.', who: 'My grandmother', where: 'Her kitchen', date: today(), context: 'We were making soup. Nobody had mentioned feelings.', reasons: ['Profound', 'Out of context'], wonder: 'What happened in that freezer?' },
+];
+
+function loadEntries() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return SAMPLES.map(s => ({ ...s, id: uid(), created: Date.now() }));
+}
+let entries = loadEntries();
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify(entries)); } catch (e) { toast('Couldn’t save to this browser.'); }
+}
+persist();
+
+/* =========================================================
+   Helpers
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function fmtDate(d) {
+  if (!d) return '';
+  const dt = new Date(d + 'T12:00:00');
+  return isNaN(dt) ? d : dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+}
+function metaLine(e) {
+  return [e.who && (e.kind === 'quote' ? '— ' + e.who : e.who), e.where, fmtDate(e.date)].filter(Boolean).join(' · ');
+}
+function displayText(e) { return e.kind === 'quote' ? `“${e.text.replace(/^["“]|["”]$/g, '')}”` : e.text; }
+
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function slug(s) { return (s || 'log').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'log'; }
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+function hash(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+const STOP = new Set('the a an and or but if of to in on at for with is are was were be been it its this that these those i you he she we they me my your our their his her them us not no yes so just like really very do does did have has had what why how who when where there here then than from about into out up down over can could would should will wont dont im youre its thats as by all any some more most one get got go going something thing things clearly totally actually literally anyway always never basically'.split(' '));
+function keyword(text, R) {
+  const words = (text.toLowerCase().match(/[a-z’']+/g) || []).map(w => w.replace(/[’']s?$/, '')).filter(w => w.length > 3 && !STOP.has(w));
+  if (!words.length) return 'that';
+  words.sort((a, b) => b.length - a.length);
+  const top = words.slice(0, Math.min(3, words.length));
+  return R ? top[Math.floor(R() * top.length)] : top[0];
+}
+
+/* =========================================================
+   Navigation
+   ========================================================= */
+let view = 'log';
+function show(v) {
+  view = v;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
+  if (v === 'mobilize') openStudio();
+  else stopAnim();
+  if (v === 'script') renderChecklist();
+  window.scrollTo({ top: 0 });
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.view));
+
+/* =========================================================
+   Log view
+   ========================================================= */
+function renderList() {
+  renderToday();
+  const q = $('#search').value.trim().toLowerCase();
+  const items = entries
+    .filter(e => !q || [e.text, e.who, e.where, e.context, e.wonder, ...(e.reasons || [])].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.created - a.created);
+  const list = $('#list');
+  if (!entries.length) {
+    list.innerHTML = `<div class="empty" style="grid-column:1/-1"><strong>Your log is empty</strong>Heard something baffling today? Tap “+ New log”.</div>`;
+    return;
+  }
+  if (!items.length) {
+    list.innerHTML = `<div class="empty" style="grid-column:1/-1"><strong>No matches</strong>Try a different word.</div>`;
+    return;
+  }
+  list.innerHTML = items.map(e => `
+    <article class="card">
+      <span class="kind">${esc(e.kind)}</span>
+      <p class="text">${esc(displayText(e))}</p>
+      ${metaLine(e) ? `<p class="meta">${esc(metaLine(e))}</p>` : ''}
+      ${e.context ? `<p class="ctx">${esc(e.context)}</p>` : ''}
+      ${e.wonder ? `<p class="wonder">? ${esc(e.wonder)}</p>` : ''}
+      ${(e.reasons || []).length ? `<div class="chips">${e.reasons.map(r => `<span class="chip">${esc(r)}</span>`).join('')}</div>` : ''}
+      <div class="actions">
+        <button class="btn primary" data-act="mob" data-id="${e.id}">Mobilize</button>
+        <button class="btn ghost" data-act="text" data-id="${e.id}">Text</button>
+        <button class="btn ghost" data-act="edit" data-id="${e.id}">Edit</button>
+        <button class="btn ghost" data-act="del" data-id="${e.id}">Delete</button>
+      </div>
+    </article>`).join('');
+}
+$('#list').onclick = ev => {
+  const b = ev.target.closest('button[data-act]'); if (!b) return;
+  const e = entries.find(x => x.id === b.dataset.id); if (!e) return;
+  if (b.dataset.act === 'edit') openDialog(e);
+  if (b.dataset.act === 'text') openSend(e);
+  if (b.dataset.act === 'del' && confirm('Delete this log?')) { entries = entries.filter(x => x !== e); persist(); renderList(); }
+  if (b.dataset.act === 'mob') { studio.entryId = e.id; show('mobilize'); }
+};
+$('#search').oninput = renderList;
+
+/* ---------- Entry dialog ---------- */
+let editing = null, formKind = 'quote', formReasons = new Set();
+const KIND_LABEL = { quote: 'What was said?', situation: 'What happened?', sight: 'What did you see?' };
+function setKind(k) {
+  formKind = k;
+  document.querySelectorAll('#kindSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === k));
+  $('#textLabel').textContent = KIND_LABEL[k];
+}
+document.querySelectorAll('#kindSeg button').forEach(b => b.onclick = () => setKind(b.dataset.v));
+function renderReasons() {
+  $('#reasonPick').innerHTML = REASONS.map(r => `<button type="button" class="${formReasons.has(r) ? 'on' : ''}" data-r="${esc(r)}">${esc(r)}</button>`).join('');
+}
+$('#reasonPick').onclick = ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  const r = b.dataset.r; formReasons.has(r) ? formReasons.delete(r) : formReasons.add(r); renderReasons();
+};
+function openDialog(e) {
+  editing = e || null;
+  $('#dlgTitle').textContent = e ? 'Edit log' : 'New log';
+  setKind(e?.kind || 'quote');
+  $('#fText').value = e?.text || '';
+  $('#fWho').value = e?.who || '';
+  $('#fDate').value = e?.date || today();
+  $('#fWhere').value = e?.where || '';
+  $('#fContext').value = e?.context || '';
+  $('#fWonder').value = e?.wonder || '';
+  formReasons = new Set(e?.reasons || []);
+  renderReasons();
+  $('#dlg').showModal();
+  setTimeout(() => $('#fText').focus(), 50);
+}
+$('#newBtn').onclick = () => openDialog();
+$('#dlg').addEventListener('close', () => {
+  if ($('#dlg').returnValue !== 'save') return;
+  const data = {
+    kind: formKind, text: $('#fText').value.trim(), who: $('#fWho').value.trim(), date: $('#fDate').value,
+    where: $('#fWhere').value.trim(), context: $('#fContext').value.trim(), wonder: $('#fWonder').value.trim(),
+    reasons: [...formReasons],
+  };
+  if (!data.text) return;
+  let fresh = null;
+  if (editing) Object.assign(editing, data);
+  else { fresh = { ...data, id: uid(), created: Date.now() }; entries.push(fresh); }
+  persist(); renderList();
+  toast(editing ? 'Log updated' : 'Logged. Confusing, but better.');
+  if (fresh) afterNewLog(fresh);
+});
+
+/* ---------- Export / import ---------- */
+$('#exportBtn').onclick = () => download(new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' }), 'confusion-log.json');
+$('#importBtn').onclick = () => $('#importFile').click();
+$('#importFile').onchange = async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  try {
+    const arr = JSON.parse(await f.text());
+    if (!Array.isArray(arr)) throw 0;
+    const ids = new Set(entries.map(e => e.id));
+    let n = 0;
+    for (const e of arr) if (e && e.text && !ids.has(e.id)) { entries.push({ kind: 'quote', reasons: [], created: Date.now(), ...e, id: e.id || uid() }); n++; }
+    persist(); renderList(); toast(`Imported ${n} log${n === 1 ? '' : 's'}`);
+  } catch { toast('That file doesn’t look like a Confusion log.'); }
+  ev.target.value = '';
+};
+
+/* =========================================================
+   Canvas text helpers
+   ========================================================= */
+function setFont(ctx, o, size) {
+  ctx.font = `${o.italic ? 'italic ' : ''}${o.weight} ${size}px "${o.family}", sans-serif`;
+  ctx.letterSpacing = `${(o.letter || 0) * size}px`;
+}
+function wrapLines(ctx, text, maxW) {
+  const words = text.split(/\s+/).filter(Boolean), lines = [];
+  let cur = '';
+  for (const w of words) {
+    const test = cur ? cur + ' ' + w : w;
+    if (ctx.measureText(test).width <= maxW || !cur) cur = test;
+    else { lines.push(cur); cur = w; }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function fitText(ctx, text, o, maxW, maxH, start, lh = 1.18) {
+  let size = start;
+  while (size > 10) {
+    setFont(ctx, o, size);
+    const lines = wrapLines(ctx, text, maxW);
+    const tooWide = lines.some(l => ctx.measureText(l).width > maxW);
+    if (!tooWide && lines.length * size * lh <= maxH) return { size, lines, lh };
+    size -= Math.max(1, Math.round(size * 0.05));
+  }
+  setFont(ctx, o, 10);
+  return { size: 10, lines: wrapLines(ctx, text, maxW), lh };
+}
+// Draw text inside a box. wobble(lineIdx, wordIdx) → [dx, dy] optional.
+function drawText(ctx, text, box, o, wobble) {
+  const fit = fitText(ctx, text, o, box.w, box.h, o.size, o.lh || 1.18);
+  setFont(ctx, o, fit.size);
+  ctx.fillStyle = o.color; ctx.textBaseline = 'middle';
+  const total = fit.lines.length * fit.size * fit.lh;
+  let y = box.y + (box.h - total) / 2 + fit.size * fit.lh / 2;
+  const align = o.align || 'center';
+  fit.lines.forEach((line, li) => {
+    const lw = ctx.measureText(line).width;
+    let x = align === 'left' ? box.x : align === 'right' ? box.x + box.w - lw : box.x + (box.w - lw) / 2;
+    if (!wobble) { ctx.textAlign = 'left'; ctx.fillText(line, x, y); }
+    else {
+      ctx.textAlign = 'left';
+      const space = ctx.measureText(' ').width;
+      line.split(' ').forEach((w, wi) => {
+        const [dx, dy] = wobble(li, wi);
+        ctx.fillText(w, x + dx, y + dy);
+        x += ctx.measureText(w).width + space;
+      });
+    }
+    y += fit.size * fit.lh;
+  });
+  ctx.letterSpacing = '0px';
+  return fit;
+}
+function drawAttrib(ctx, W, e, o, y, color) {
+  if (!o.attrib) return;
+  const line = metaLine(e); if (!line) return;
+  ctx.font = `500 ${Math.round(W * 0.026)}px Inter, sans-serif`;
+  ctx.fillStyle = color; ctx.textBaseline = 'middle';
+  const pad = W * 0.08;
+  ctx.textAlign = o.align === 'left' ? 'left' : o.align === 'right' ? 'right' : 'center';
+  const x = o.align === 'left' ? pad : o.align === 'right' ? W - pad : W / 2;
+  let txt = line;
+  while (ctx.measureText(txt).width > W - pad * 2 && txt.length > 4) txt = txt.slice(0, -2);
+  if (txt !== line) txt = txt.trimEnd() + '…';
+  ctx.fillText(txt, x, y);
+}
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+const TAU = Math.PI * 2;
+
+/* =========================================================
+   Animated text sketch (p5.js). Self-contained: this exact function is
+   also written into the exported .html file and embed code.
+   ========================================================= */
+function lcSketch(p, cfg, env) {
+  env = env || {};
+  const TAU = Math.PI * 2;
+  let VW = 1000, VH = 1000, scl = 1, chars = [], fs = 60, box = null;
+  let img = null, imgSrc = null, over = false, hover = 0, t0 = 0, ready = false, cursorOn = false;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const fontStr = size => `${cfg.italic ? 'italic ' : ''}${cfg.weight} ${size}px "${cfg.font}", sans-serif`;
+  const period = () => 2.4 / cfg.speed;
+  const loopLen = () => (cfg.anim === 'typewriter' || cfg.anim === 'fade') ? period() * 3 : period();
+
+  function textBox() {
+    if (cfg.layout === 'button') return { x: 90, y: 50, w: 820, h: 260 };
+    if (cfg.shape === 'bubble') return { x: 140, y: 150, w: 720, h: 500 };
+    return { x: 90, y: 100, w: 820, h: cfg.meta ? 720 : 800 };
+  }
+  function relayout() {
+    if (!ready) return;
+    VH = cfg.layout === 'button' ? 360 : 1000;
+    const cw = Math.max(120, Math.floor(env.width ? env.width() : 500));
+    scl = cw / VW;
+    const ch = Math.round(VH * scl);
+    if (p.width !== cw || p.height !== ch) p.resizeCanvas(cw, ch);
+    box = textBox();
+    const ctx = p.drawingContext;
+    ctx.save();
+    let size = (cfg.layout === 'button' ? 150 : 110) * cfg.size, sp, lines, widthOf;
+    for (;;) {
+      ctx.font = fontStr(size); sp = size * cfg.letter;
+      widthOf = s => { let n = 0; for (const c of s) n += ctx.measureText(c).width + sp; return n - sp; };
+      const words = cfg.text.split(/\s+/).filter(Boolean); lines = []; let cur = '';
+      for (const w of words) { const test = cur ? cur + ' ' + w : w; if (!cur || widthOf(test) <= box.w) cur = test; else { lines.push(cur); cur = w; } }
+      if (cur) lines.push(cur);
+      const ok = lines.length * size * cfg.lh <= box.h && lines.every(l => widthOf(l) <= box.w);
+      if (ok || size <= 12) break;
+      size = Math.max(12, size - Math.max(1, Math.round(size * 0.05)));
+    }
+    fs = size; chars = [];
+    const lh = size * cfg.lh;
+    let y = box.y + (box.h - lines.length * lh) / 2 + lh / 2, gi = 0;
+    lines.forEach((line, li) => {
+      const lw = widthOf(line);
+      let x = cfg.align === 'left' ? box.x : cfg.align === 'right' ? box.x + box.w - lw : box.x + (box.w - lw) / 2;
+      for (const c of line) {
+        const w = ctx.measureText(c).width;
+        chars.push({ ch: c, hx: x + w / 2, hy: y, w, i: gi++, li, ox: 0, oy: 0, vx: 0, vy: 0, s: 1 });
+        x += w + sp;
+      }
+      gi++;
+      y += lh;
+    });
+    ctx.restore();
+    if (cfg.img !== imgSrc) {
+      imgSrc = cfg.img; img = null;
+      if (imgSrc) { const src = imgSrc, im = new Image(); im.onload = () => { if (imgSrc === src) img = im; }; im.src = src; }
+    }
+  }
+
+  function render(t, live) {
+    const ctx = p.drawingContext, P = period(), ph = TAU * t / P;
+    const n = chars.length ? chars[chars.length - 1].i + 1 : 1;
+    const mx = p.mouseX / scl, my = p.mouseY / scl, active = live && over;
+    p.push(); p.scale(scl); p.clear(); p.noStroke();
+    const fg = p.color(cfg.fg);
+    const withA = a => { const c = p.color(cfg.fg); c.setAlpha(a); return c; };
+
+    if (cfg.layout === 'button') {
+      hover += ((active ? 1 : 0) - hover) * 0.15;
+      const g = 12 * hover;
+      ctx.save();
+      ctx.shadowColor = 'rgba(15,27,61,.28)'; ctx.shadowBlur = 14 + 16 * hover; ctx.shadowOffsetY = 6 + 4 * hover;
+      p.fill(cfg.bg); p.rect(24 - g, 24 - g, VW - 48 + 2 * g, VH - 48 + 2 * g, (VH - 48) / 2 + g);
+      ctx.restore();
+      if (live && cursorOn !== active) { cursorOn = active; p.cursor(active ? 'pointer' : 'default'); }
+    } else {
+      p.background(cfg.bg);
+      if (img) {
+        const sc = Math.max(VW / img.width, VH / img.height) * (1 + 0.03 * (1 - Math.cos(ph)) / 2);
+        ctx.drawImage(img, (VW - img.width * sc) / 2, (VH - img.height * sc) / 2, img.width * sc, img.height * sc);
+        const b = p.color(cfg.bg); b.setAlpha(255 * cfg.dim); p.fill(b); p.rect(0, 0, VW, VH);
+      }
+      const drift = (t / P) % 1;
+      if (cfg.shape === 'dots') {
+        const s = VW / 9; p.fill(withA(40));
+        for (let x = -s; x < VW + s; x += s) for (let y = -s; y < VH + s; y += s) p.circle(x + drift * s, y + drift * s, s * 0.36);
+      } else if (cfg.shape === 'stripes') {
+        const s = VW / 7; p.stroke(withA(30)); p.strokeWeight(s * 0.35);
+        for (let k = -2; k < 16; k++) { const x = k * s + drift * s; p.line(x, 0, x - VW, VH); }
+        p.noStroke();
+      } else if (cfg.shape === 'frame') {
+        const inset = 45 + 8 * Math.sin(ph); p.noFill(); p.stroke(fg);
+        p.strokeWeight(8); p.rect(inset, inset, VW - inset * 2, VH - inset * 2);
+        p.strokeWeight(3); p.rect(inset * 1.6, inset * 1.6, VW - inset * 3.2, VH - inset * 3.2);
+        p.noStroke();
+      } else if (cfg.shape === 'bubble') {
+        const bob = Math.sin(ph) * 8;
+        p.fill(withA(36)); p.rect(80, 100 + bob, 840, 600, 60); p.triangle(200, 700 + bob, 180, 800 + bob, 340, 700 + bob);
+        p.noFill(); p.stroke(fg); p.strokeWeight(5); p.rect(80, 100 + bob, 840, 600, 60); p.noStroke();
+      }
+    }
+
+    ctx.font = fontStr(fs); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const cyc = (t % loopLen()) / loopLen();
+    const shown = Math.floor(cyc * n * 1.5);
+    for (const c of chars) {
+      if (live) {
+        const dx = c.hx + c.ox - mx, dy = c.hy + c.oy - my, d = Math.hypot(dx, dy) || 1;
+        if (active && cfg.interact === 'repel' && d < 260) { const f = (1 - d / 260) * 6; c.vx += dx / d * f; c.vy += dy / d * f; }
+        if (active && cfg.interact === 'attract' && d < 380) { const f = (1 - d / 380) * 2.4; c.vx -= dx / d * f; c.vy -= dy / d * f; }
+        const target = active && cfg.interact === 'grow' ? 1 + 1.2 * Math.max(0, 1 - d / 200) : 1;
+        c.s += (target - c.s) * 0.2;
+        c.vx = (c.vx - c.ox * 0.06) * 0.86; c.vy = (c.vy - c.oy * 0.06) * 0.86;
+        c.ox += c.vx; c.oy += c.vy;
+      }
+      if (c.ch === ' ') continue;
+      let dx = 0, dy = 0, rot = 0, sc = c.s, a = 1, col = cfg.fg;
+      const k = c.i;
+      switch (cfg.anim) {
+        case 'wave': dy = Math.sin(ph + k * 0.45) * fs * 0.18; break;
+        case 'bounce': dy = -Math.abs(Math.sin(ph / 2 + k * 0.3)) * fs * 0.35; break;
+        case 'float': dy = Math.sin(ph + c.li * 1.3) * fs * 0.12; dx = Math.cos(ph + c.li) * fs * 0.06; rot = Math.sin(ph + k * 0.6) * 0.08; break;
+        case 'pulse': sc *= 1 + 0.2 * Math.sin(ph - k * 0.25); break;
+        case 'spin': rot = ph - k * 0.25; break;
+        case 'jitter':
+          dx = (Math.sin(ph * 5 + k * 12.9) + Math.sin(ph * 7 + k * 4.1)) * fs * 0.025;
+          dy = (Math.cos(ph * 6 + k * 7.7) + Math.sin(ph * 9 + k * 2.3)) * fs * 0.025;
+          rot = Math.sin(ph * 8 + k) * 0.06; break;
+        case 'rainbow': col = `hsl(${(k * 22 + (t / P) * 360) % 360}, 85%, 55%)`; dy = Math.sin(ph + k * 0.45) * fs * 0.06; break;
+        case 'typewriter': if (k >= shown) a = 0; break;
+        case 'fade': { a = clamp((cyc * n * 1.6 - k) / 4, 0, 1); dy = (1 - a) * fs * 0.4; break; }
+      }
+      if (a <= 0) continue;
+      ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = col;
+      ctx.translate(c.hx + c.ox + dx, c.hy + c.oy + dy);
+      if (rot) ctx.rotate(rot);
+      if (sc !== 1) ctx.scale(sc, sc);
+      ctx.fillText(c.ch, 0, 0);
+      ctx.restore();
+    }
+    if (cfg.anim === 'typewriter' && chars.length && Math.floor(t * 2.5) % 2 === 0) {
+      const next = chars.find(c => c.i >= shown), last = chars[chars.length - 1];
+      const cx = next ? next.hx - next.w / 2 : last.hx + last.w / 2 + fs * 0.05, cy = next ? next.hy : last.hy;
+      p.fill(fg); p.rect(cx, cy - fs * 0.45, Math.max(3, fs * 0.06), fs * 0.9);
+    }
+    if (cfg.layout !== 'button' && cfg.meta) {
+      ctx.font = '500 26px Inter, sans-serif'; ctx.fillStyle = cfg.fg; ctx.globalAlpha = 0.75;
+      ctx.textAlign = cfg.align === 'left' ? 'left' : cfg.align === 'right' ? 'right' : 'center';
+      ctx.fillText(cfg.meta, cfg.align === 'left' ? 90 : cfg.align === 'right' ? 910 : 500, 915, 820);
+      ctx.globalAlpha = 1;
+    }
+    p.pop();
+  }
+
+  p.setup = () => {
+    p.createCanvas(100, 100);
+    if (env.still) { p.pixelDensity(1); p.noLoop(); }
+    const cv = p.canvas;
+    cv.addEventListener('pointermove', () => { over = true; });
+    cv.addEventListener('pointerleave', () => { over = false; });
+    cv.addEventListener('pointerdown', () => {
+      over = true;
+      if (cfg.interact === 'scatter') chars.forEach(c => { const a = Math.random() * TAU, s = 25 + Math.random() * 35; c.vx += Math.cos(a) * s; c.vy += Math.sin(a) * s; });
+      if (cfg.layout === 'button' && cfg.link && !env.preview) window.open(cfg.link, '_blank', 'noopener');
+    });
+    ready = true; relayout(); t0 = p.millis();
+    if (document.fonts) document.fonts.load(fontStr(40)).then(relayout, () => {});
+    if (env.onReady) env.onReady();
+  };
+  p.draw = () => render((p.millis() - t0) / 1000, true);
+  p.windowResized = () => { if (!env.still) relayout(); };
+  p.lcRelayout = relayout;
+  p.lcRenderAt = t => render(t, false);
+  p.lcLoopLen = loopLen;
+}
+
+
+/* =========================================================
+   Mobilize studio
+   ========================================================= */
+const MAKES = {
+  text:    { save: 'Save .html', copy: 'Copy embed', hint: 'Live preview: move your mouse over it, or click it.' },
+  gif:     { save: 'Save .gif', copy: 'Copy still', hint: 'This loop is what your GIF will look like.' },
+  sticker: { save: 'Save .png', copy: 'Copy', hint: 'The checks show the see-through background. They aren’t in the file.' },
+  poster:  { save: 'Save .png', copy: 'Copy', hint: '' },
+  song:    { save: 'Save .wav', copy: 'Copy lyrics', hint: '' },
+};
+const studio = {
+  entryId: null, make: 'text',
+  font: 'Playfair Display', size: 1, align: 'center', attrib: true, italic: 'normal', lh: 1.2, letter: 0,
+  anim: 'wave', speed: 1, interact: 'repel', layout: 'card', link: '', shape: 'none',
+  colors: { text: ['#ffffff', '#0f1b3d'], gif: ['#1d4ed8', '#ffffff'], sticker: ['#ffd84d', '#0f1b3d'], poster: ['#0f1b3d', '#ffffff'] },
+  sticker: { shape: 'bubble', tilt: -4, outline: true },
+  poster: { ratio: '4:5', layout: 'bottom', img: null, credit: '', fade: 0.5, pick: null },
+  song: { genre: 'pop', tempo: 1, voice: true, seed: 1 },
+};
+const POSTER_SIZES = { '4:5': [1080, 1350], '9:16': [1080, 1920], '2:3': [1080, 1620] };
+const preview = $('#preview'), pctx = preview.getContext('2d');
+
+function currentEntry() { return entries.find(e => e.id === studio.entryId); }
+function curFont() { return FONTS.find(x => x.name === studio.font) || FONTS[0]; }
+function colors() { const c = studio.colors[studio.make] || studio.colors.text; return { bg: c[0], fg: c[1] }; }
+function opts() {
+  const f = curFont();
+  return { family: f.name, weight: f.w, italic: studio.italic === 'italic', lh: studio.lh, letter: studio.letter, size: studio.size, align: studio.align, attrib: studio.attrib };
+}
+async function ensureFont() {
+  const f = curFont();
+  try { await document.fonts.load(`${f.w} 40px "${f.name}"`); await document.fonts.load('500 20px Inter'); await document.fonts.load('700 20px Inter'); } catch {}
+}
+function hexA(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`;
+}
+
+$('#fontSel').innerHTML = [...new Set(FONTS.map(f => f.group))].map(g =>
+  `<optgroup label="${g}">${FONTS.filter(f => f.group === g).map(f => `<option value="${f.name}" style="font-family:'${f.name}'">${f.name}</option>`).join('')}</optgroup>`).join('');
+
+/* ---------- Animated text + GIF: live p5 preview ---------- */
+let live = null, liveCfg = null;
+function sketchCfg() {
+  const e = currentEntry(), f = curFont(), { bg, fg } = colors(), isText = studio.make === 'text';
+  const layout = isText ? studio.layout : 'card';
+  return {
+    text: displayText(e), meta: studio.attrib ? metaLine(e) : '',
+    font: f.name, weight: f.w, italic: studio.italic === 'italic', size: studio.size, lh: studio.lh, letter: studio.letter, align: studio.align,
+    fg, bg, shape: layout === 'button' ? 'none' : studio.shape, img: null, dim: 0,
+    anim: studio.anim, speed: studio.speed, interact: isText ? studio.interact : 'none', layout, link: isText ? studio.link : '',
+  };
+}
+function startLive() {
+  if (!window.p5) { toast('Couldn’t load p5.js. Are you offline?'); return; }
+  const cfg = sketchCfg();
+  if (!live) {
+    liveCfg = cfg;
+    live = new p5(p => lcSketch(p, liveCfg, { width: () => Math.min($('#p5stage').clientWidth || 480, liveCfg.layout === 'button' ? 520 : 560), preview: true }), $('#p5stage'));
+  } else { Object.assign(liveCfg, cfg); live.lcRelayout(); live.loop(); }
+  $('#p5stage').classList.toggle('card', cfg.layout === 'card');
+}
+
+/* ---------- Sticker ---------- */
+const STICKER_BOX = { bubble: [0.17, 0.21, 0.66, 0.44], circle: [0.24, 0.27, 0.52, 0.46], burst: [0.25, 0.28, 0.5, 0.44], label: [0.14, 0.31, 0.72, 0.38] };
+function stickerPath(ctx, shape, W) {
+  const c = W / 2;
+  if (shape === 'circle') { ctx.beginPath(); ctx.arc(c, c, W * 0.38, 0, TAU); }
+  else if (shape === 'burst') {
+    ctx.beginPath();
+    const n = 16;
+    for (let i = 0; i < n * 2; i++) {
+      const a = i * Math.PI / n - Math.PI / 2, r = i % 2 ? W * 0.36 : W * 0.43;
+      i ? ctx.lineTo(c + Math.cos(a) * r, c + Math.sin(a) * r) : ctx.moveTo(c + Math.cos(a) * r, c + Math.sin(a) * r);
+    }
+    ctx.closePath();
+  } else if (shape === 'label') roundRect(ctx, W * 0.08, W * 0.27, W * 0.84, W * 0.46, W * 0.07);
+  else {
+    roundRect(ctx, W * 0.1, W * 0.15, W * 0.8, W * 0.56, W * 0.12);
+    ctx.moveTo(W * 0.27, W * 0.69); ctx.lineTo(W * 0.2, W * 0.86); ctx.lineTo(W * 0.43, W * 0.69); ctx.closePath();
+  }
+}
+function drawSticker(ctx, W, e, o, checker) {
+  const S = studio.sticker, { bg, fg } = colors();
+  ctx.clearRect(0, 0, W, W);
+  if (checker) {
+    const s = W / 24;
+    for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) { ctx.fillStyle = (x + y) % 2 ? '#eef2fb' : '#ffffff'; ctx.fillRect(x * s, y * s, s, s); }
+  }
+  ctx.save();
+  ctx.translate(W / 2, W / 2); ctx.rotate(S.tilt * Math.PI / 180); ctx.scale(0.92, 0.92); ctx.translate(-W / 2, -W / 2);
+  if (S.outline) {
+    stickerPath(ctx, S.shape, W);
+    ctx.save();
+    ctx.shadowColor = 'rgba(15,27,61,.3)'; ctx.shadowBlur = W * 0.03; ctx.shadowOffsetY = W * 0.012;
+    ctx.lineJoin = 'round'; ctx.lineWidth = W * 0.05; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+    ctx.restore();
+  }
+  stickerPath(ctx, S.shape, W);
+  ctx.fillStyle = bg; ctx.fill();
+  const [bx, by, bw, bh] = STICKER_BOX[S.shape];
+  drawText(ctx, displayText(e), { x: W * bx, y: W * by, w: W * bw, h: W * bh }, { ...o, color: fg, size: W * 0.12 * o.size });
+  ctx.restore();
+}
+
+/* ---------- Poster ---------- */
+function drawPoster(ctx, W, H, e, o) {
+  const P = studio.poster, { bg, fg } = colors(), img = P.img, pad = W * 0.08;
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const cover = (x, y, w, h) => {
+    if (!img) return;
+    const s = Math.max(w / img.width, h / img.height);
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.drawImage(img, x + (w - img.width * s) / 2, y + (h - img.height * s) / 2, img.width * s, img.height * s);
+    ctx.restore();
+  };
+  let box;
+  if (P.layout === 'block' && img) {
+    const ih = H * 0.56;
+    cover(0, 0, W, ih);
+    if (P.fade) { ctx.fillStyle = hexA(bg, P.fade * 0.5); ctx.fillRect(0, 0, W, ih); }
+    box = { x: pad, y: ih + pad * 0.7, w: W - pad * 2, h: H - ih - pad * 2.4 };
+  } else if (P.layout === 'center' || !img) {
+    cover(0, 0, W, H);
+    if (img) { ctx.fillStyle = hexA(bg, P.fade); ctx.fillRect(0, 0, W, H); }
+    ctx.strokeStyle = hexA(fg, 0.7); ctx.lineWidth = W * 0.004;
+    ctx.strokeRect(pad * 0.5, pad * 0.5, W - pad, H - pad);
+    box = { x: pad * 1.3, y: H * 0.18, w: W - pad * 2.6, h: H * 0.6 };
+  } else {
+    cover(0, 0, W, H);
+    const g = ctx.createLinearGradient(0, H * 0.25, 0, H * 0.66);
+    g.addColorStop(0, hexA(bg, 0)); g.addColorStop(1, hexA(bg, 0.35 + 0.6 * P.fade));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = hexA(bg, 0.35 + 0.6 * P.fade); ctx.fillRect(0, H * 0.66, W, H * 0.34);
+    box = { x: pad, y: H * 0.48, w: W - pad * 2, h: H * 0.38 };
+  }
+  drawText(ctx, displayText(e), box, { ...o, color: fg, size: W * 0.1 * o.size });
+  const ax = o.align === 'left' ? pad : o.align === 'right' ? W - pad : W / 2;
+  ctx.textAlign = o.align === 'left' ? 'left' : o.align === 'right' ? 'right' : 'center';
+  ctx.textBaseline = 'middle'; ctx.fillStyle = fg;
+  ctx.globalAlpha = 0.85; ctx.font = `700 ${W * 0.022}px Inter, sans-serif`; ctx.letterSpacing = `${W * 0.005}px`;
+  ctx.fillText('CONFUSION', ax, pad);
+  ctx.letterSpacing = '0px'; ctx.globalAlpha = 1;
+  drawAttrib(ctx, W, e, o, H - pad * 1.05, fg);
+  if (img && P.credit) {
+    ctx.font = `400 ${W * 0.015}px Inter, sans-serif`; ctx.globalAlpha = 0.65; ctx.fillStyle = fg; ctx.textAlign = 'center';
+    ctx.fillText(P.credit, W / 2, H - pad * 0.45, W - pad * 2); ctx.globalAlpha = 1;
+  }
+}
+function setPosterImage(img, credit) {
+  studio.poster.img = img; studio.poster.credit = credit || '';
+  $('#posterClear').style.display = img ? '' : 'none';
+  renderPreview();
+}
+$('#posterUpload').onclick = () => $('#posterFile').click();
+$('#posterFile').onchange = async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  try {
+    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(f); });
+    studio.poster.pick = null; document.querySelectorAll('#webGrid button').forEach(b => b.classList.remove('on'));
+    setPosterImage(im, '');
+  } catch { toast('That file couldn’t be opened as an image.'); }
+  ev.target.value = '';
+};
+$('#posterClear').onclick = () => { studio.poster.pick = null; document.querySelectorAll('#webGrid button').forEach(b => b.classList.remove('on')); setPosterImage(null); };
+let webResults = [];
+async function webSearch() {
+  const q = $('#webQ').value.trim() || keyword(currentEntry().text);
+  $('#webQ').value = q;
+  $('#webGo').disabled = true; $('#webGrid').innerHTML = '<span class="mood-note">Searching…</span>';
+  try {
+    const r = await fetch(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&page_size=12&source=flickr&mature=false`);
+    if (!r.ok) throw new Error(r.status);
+    webResults = (await r.json()).results || [];
+    $('#webGrid').innerHTML = webResults.length
+      ? webResults.map((x, i) => `<button data-i="${i}" title="${esc(x.title || '')}"><img src="${esc(x.thumbnail || x.url)}" alt="${esc(x.title || 'Search result')}" loading="lazy"></button>`).join('')
+      : '<span class="mood-note">No pictures found. Try another word.</span>';
+  } catch { $('#webGrid').innerHTML = '<span class="mood-note">Couldn’t reach the picture search. Are you online?</span>'; }
+  finally { $('#webGo').disabled = false; }
+}
+$('#webGo').onclick = webSearch;
+$('#webQ').onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); webSearch(); } };
+$('#webGrid').onclick = async ev => {
+  const b = ev.target.closest('button[data-i]'); if (!b) return;
+  const x = webResults[+b.dataset.i]; if (!x) return;
+  document.querySelectorAll('#webGrid button').forEach(y => y.classList.toggle('on', y === b));
+  toast('Loading picture…');
+  try {
+    const im = await new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = rej; i.src = x.url; });
+    const lic = x.license ? ` (${x.license === 'cc0' || x.license === 'pdm' ? x.license.toUpperCase() : 'CC ' + x.license.toUpperCase() + ' ' + (x.license_version || '')})`.replace(/ \)$/, ')') : '';
+    studio.poster.pick = x.id;
+    setPosterImage(im, `Photo: ${x.creator || 'unknown'}${lic}`);
+  } catch { b.classList.remove('on'); toast('That picture can’t be used. Try another one.'); }
+};
+
+/* ---------- Song: lyrics + tune (Web Audio) ---------- */
+const SONG_GENRES = {
+  pop: {
+    name: 'Bubblegum pop', title: 'Song', bpm: 112, key: 60, minor: false, prog: [0, 4, 5, 3], keys: 'pad', bass: 'eighths', drums: 'pop', pitch: 1.3,
+    place: ['Down at {where}, the lights were bright', 'Saturday night at {where}'],
+    who: ['{who} leaned in and said to me', '{who} turned around and sang'],
+    saw: ['I saw it and I can’t unsee', 'Right in front of me, I swear'],
+    hook: ['Oh {k}, {k}, yeah', '{K}, {k}, oh oh'],
+    tag: ['It made no sense, but it made my day', 'Confusing, but better this way'],
+    filler: ['Nobody explained it, nobody tried', 'I keep replaying it in my mind', 'Turn it up and sing it twice'],
+    outro: ['Confusing, but better', 'Na na na, {k}'],
+  },
+  lullaby: {
+    name: 'Lullaby', title: 'Lullaby', bpm: 72, key: 60, minor: false, prog: [0, 3, 0, 4], keys: 'arp', bass: 'whole', drums: 'none', pitch: 1.1,
+    place: ['Hush now, at {where} so still', 'Down by {where}, the night was deep'],
+    who: ['{who} whispered soft to me', '{who} sang this lullaby'],
+    saw: ['I saw a thing I can’t explain', 'Something drifted past my eyes'],
+    hook: ['Sleep now, {k}, sleep', 'Hush, little {k}'],
+    tag: ['Some things we hear, we’ll never know', 'Close your eyes and let it go'],
+    filler: ['The moon won’t tell us what it meant', 'Rest your head, the stars agree', 'Dream of it and drift away'],
+    outro: ['Goodnight, {k}', 'Goodnight, confusion'],
+  },
+  blues: {
+    name: 'Blues', title: 'Blues', bpm: 80, key: 55, minor: false, prog: [0, 3, 0, 4], keys: 'stab', bass: 'walk', drums: 'brush', pitch: 0.8,
+    place: ['Woke up this mornin’, down at {where}', 'I went down to {where}, Lord'],
+    who: ['{who} looked at me and said', '{who} told me, plain as day'],
+    saw: ['I saw it with my own two eyes', 'Lord, I saw a thing today'],
+    hook: ['I got the {k} blues', 'Oh {k}, why you do me so'],
+    tag: ['And I still don’t know what it means', 'Ain’t nobody gonna explain'],
+    filler: ['Nobody told me, nobody cared', 'Been confused since I was born', 'Mmm, that’s just the way it goes'],
+    outro: ['I got the {k} blues', 'Yeah, confused but better'],
+  },
+  shanty: {
+    name: 'Sea shanty', title: 'Shanty', bpm: 100, key: 57, minor: true, prog: [0, 6, 0, 4], keys: 'stab', bass: 'roots', drums: 'stomp', pitch: 0.7,
+    place: ['Oh, we sailed out of {where}', 'Down on the docks at {where}'],
+    who: ['{who} raised a cup and said', 'Then {who} cried out loud'],
+    saw: ['We saw a sight upon the sea', 'And what we saw, I’ll tell you true'],
+    hook: ['Heave ho, the {k}!', 'Haul away the {k}, boys'],
+    tag: ['And none of us knew what it meant', 'Way, hey, and away we go'],
+    filler: ['The captain scratched his head and frowned', 'Pour another, pass it round', 'We’ll sing it till the morning comes'],
+    outro: ['Heave ho, the {k}!', 'Way, hey, confusion!'],
+  },
+  punk: {
+    name: 'Punk', title: 'Anthem', bpm: 168, key: 52, minor: false, prog: [0, 3, 4, 3], keys: 'power', bass: 'eighths', drums: 'punk', pitch: 1,
+    place: ['Stuck at {where} again', 'Down at {where}, yeah'],
+    who: ['{who} yelled it in my face', '{who} said it, no regrets'],
+    saw: ['I saw it! I saw it!', 'Right there, plain as day'],
+    hook: ['{K}! {K}!', 'Hey! Ho! {K}!'],
+    tag: ['Makes no sense and I don’t care', 'Confused and loving it, yeah'],
+    filler: ['Nobody listens, nobody knows', 'One, two, three, four!', 'We don’t need it to make sense'],
+    outro: ['{K}!', 'Confused but better! Hey!'],
+  },
+};
+const FORMANTS = { a: [800, 1200], e: [500, 1800], i: [320, 2200], o: [500, 850], u: [350, 750], y: [320, 2200] };
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function syllables(line) {
+  const out = [];
+  for (const w of line.split(/\s+/).filter(Boolean)) {
+    const clean = w.toLowerCase().replace(/[^a-z]/g, '');
+    let groups = clean.match(/[aeiouy]+/g) || ['a'];
+    if (groups.length > 1 && /[^aeiouy]e$/.test(clean)) groups = groups.slice(0, -1);
+    groups.forEach(g => out.push(g[0]));
+  }
+  return out;
+}
+function chunkWords(text, n) {
+  const w = text.split(/\s+/).filter(Boolean), out = [];
+  const parts = Math.max(1, Math.ceil(w.length / n)), size = Math.ceil(w.length / parts);
+  for (let i = 0; i < w.length; i += size) out.push(w.slice(i, i + size).join(' '));
+  return out;
+}
+function buildSong(e, gk, seed, tempo) {
+  const G = SONG_GENRES[gk], R = rng(seed * 7919 + hash(e.text));
+  const pick = a => a[Math.floor(R() * a.length)];
+  const k = keyword(e.text, R).replace(/[’']/g, '');
+  const fill = s => s.replace(/\{where\}/g, (e.where || 'the corner').replace(/^the /i, 'the ').toLowerCase())
+    .replace(/\{who\}/g, e.who ? cap(e.who) : 'Somebody').replace(/\{k\}/g, k).replace(/\{K\}/g, cap(k));
+  const said = e.text.replace(/^["“]|["”]$/g, '');
+  const words = said.split(/\s+/);
+  const short = words.slice(0, 7).join(' ') + (words.length > 7 ? '…' : '');
+  const chorus = [fill(G.hook[0]), short, fill(G.hook[1]), fill(pick(G.tag))];
+  const v2 = [
+    ...(e.context ? chunkWords(e.context, 7).slice(0, 2) : [fill(pick(G.filler))]),
+    ...(e.wonder ? chunkWords('And I still wonder: ' + e.wonder, 7).slice(0, 2) : [fill(pick(G.filler))]),
+  ];
+  const sectionsText = [
+    ['Verse 1', [fill(pick(G.place)), fill(pick(e.kind === 'quote' ? G.who : G.saw)), ...chunkWords(said, 7).slice(0, 3)]],
+    ['Chorus', chorus],
+    ['Verse 2', v2],
+    ['Chorus', chorus],
+    ['Outro', G.outro.map(fill)],
+  ];
+
+  const scale = G.minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11];
+  const midiOf = d => G.key + Math.floor(d / 7) * 12 + scale[((d % 7) + 7) % 7];
+  const beat = 60 / (G.bpm * tempo);
+  const chords = [G.prog[0], G.prog[1]]; // two intro bars
+  const notes = [], lines = [], sections = [];
+  let bar = 2, prev = 4;
+  const chorusMel = [];
+  for (const [label, texts] of sectionsText) {
+    const secStart = bar, idxs = [];
+    const isChorus = label === 'Chorus';
+    texts.forEach((text, li) => {
+      const syl = syllables(text);
+      const barsN = syl.length <= 8 ? 1 : 2;
+      const step = syl.length <= barsN * 8 ? 0.5 : Math.max(0.25, (barsN * 4) / syl.length);
+      for (let b = 0; b < barsN; b++) chords[bar + b] = G.prog[(bar + b - secStart) % G.prog.length];
+      let degs = isChorus && chorusMel[li];
+      if (!degs) {
+        degs = [];
+        syl.forEach((_, j) => {
+          const pos = j * step, cd = chords[bar + Math.min(barsN - 1, Math.floor(pos / 4))];
+          let d;
+          if (j === syl.length - 1) d = [cd, cd + 7].sort((a, b) => Math.abs(a - prev) - Math.abs(b - prev))[0];
+          else if (pos % 1 === 0) {
+            const opts = [cd, cd + 2, cd + 4, cd + 7, cd - 3].filter(x => x >= 0 && x <= 10);
+            opts.sort((a, b) => Math.abs(a - prev) - Math.abs(b - prev));
+            d = opts[Math.floor(R() * Math.min(2, opts.length))];
+          } else d = prev + pick([-1, 1, 1, -1, 2, -2, 0]);
+          d = Math.max(0, Math.min(10, d)); degs.push(d); prev = d;
+        });
+        if (isChorus) chorusMel[li] = degs;
+      }
+      const start = bar * 4 * beat, slots = barsN * 4;
+      syl.forEach((v, j) => {
+        const pos = j * step, dur = j === syl.length - 1 ? Math.min(2, slots - pos) : step;
+        notes.push({ t: start + pos * beat, d: Math.max(0.12, dur * beat * 0.92), midi: midiOf(degs[j]) , vowel: v });
+      });
+      idxs.push(lines.length);
+      lines.push({ text, start, end: (bar + barsN) * 4 * beat });
+      bar += barsN;
+    });
+    sections.push({ label, lines: idxs });
+  }
+  chords[bar] = G.prog[0]; chords[bar + 1] = G.prog[0];
+  const totalBars = bar + 2;
+  return { title: `The ${cap(k)} ${G.title}`, genre: G, sections, lines, notes, chords, beat, totalBars, midiOf, duration: totalBars * 4 * beat + 1.2 };
+}
+let songCache = null;
+function currentSong() {
+  const e = currentEntry(), s = studio.song;
+  const key = [e.id, e.text, e.who, e.where, e.context, e.wonder, s.genre, s.seed, s.tempo].join('|');
+  if (!songCache || songCache.key !== key) songCache = { key, song: buildSong(e, s.genre, s.seed, s.tempo) };
+  return songCache.song;
+}
+
+// --- synth voices
+const m2f = m => 440 * 2 ** ((m - 69) / 12);
+function tone(ac, out, t, d, f, type, v, attack = 0.01, release = 0.08, lp = 0) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + attack);
+  g.gain.setValueAtTime(v, t + Math.max(attack, d - release)); g.gain.linearRampToValueAtTime(0, t + d);
+  let node = o;
+  if (lp) { const f2 = ac.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.value = lp; o.connect(f2); node = f2; }
+  node.connect(g); g.connect(out); o.start(t); o.stop(t + d + 0.02);
+}
+function pluck(ac, out, t, d, f, type, v) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t + d + 0.02);
+}
+function sing(ac, out, t, d, f, vowel) {
+  const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f;
+  const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 5.5; lg.gain.value = f * 0.012;
+  lfo.connect(lg); lg.connect(o.frequency);
+  const [f1, f2] = FORMANTS[vowel] || FORMANTS.a;
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.6, t + 0.04);
+  g.gain.setValueAtTime(1.6, t + Math.max(0.05, d - 0.06)); g.gain.linearRampToValueAtTime(0, t + d);
+  for (const [fr, q, lvl] of [[f1, 7, 1], [f2, 9, 0.6]]) {
+    const b = ac.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = fr; b.Q.value = q;
+    const bg = ac.createGain(); bg.gain.value = lvl;
+    o.connect(b); b.connect(bg); bg.connect(g);
+  }
+  g.connect(out);
+  o.start(t); o.stop(t + d + 0.05); lfo.start(t); lfo.stop(t + d + 0.05);
+}
+function noiseBuf(ac) {
+  const b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return b;
+}
+function kick(ac, out, t, v = 0.9) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.15);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.32);
+}
+function hit(ac, out, nb, t, type, freq, dur, v) {
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = nb; f.type = type; f.frequency.value = freq;
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+}
+function scheduleSong(ac, song, t0) {
+  const G = song.genre, B = song.beat, nb = noiseBuf(ac);
+  const comp = ac.createDynamicsCompressor(), out = ac.createGain();
+  out.gain.value = 0.7; out.connect(comp); comp.connect(ac.destination);
+  for (const n of song.notes) sing(ac, out, t0 + n.t, n.d, m2f(n.midi), n.vowel);
+  song.chords.forEach((deg, b) => {
+    const bt = t0 + b * 4 * B, triad = [deg, deg + 2, deg + 4].map(d => song.midiOf(d) - 12), root = song.midiOf(deg) - 24;
+    if (G.keys === 'pad') triad.forEach(m => tone(ac, out, bt, 4 * B, m2f(m), 'sawtooth', 0.035, 0.2, 0.3, 1400));
+    if (G.keys === 'arp') for (let i = 0; i < 8; i++) pluck(ac, out, bt + i * B / 2, 0.6, m2f(triad[[0, 1, 2, 1][i % 4]] + 12), 'triangle', 0.09);
+    if (G.keys === 'stab') [1, 3].forEach(q => triad.forEach(m => tone(ac, out, bt + q * B, B * 0.45, m2f(m), 'square', 0.03, 0.01, 0.06, 1500)));
+    if (G.keys === 'power') for (let i = 0; i < 8; i++) [0, 7, 12].forEach(iv => tone(ac, out, bt + i * B / 2, B * 0.45, m2f(root + 12 + iv), 'sawtooth', 0.035, 0.005, 0.03, 2200));
+    if (G.bass === 'whole') tone(ac, out, bt, 4 * B, m2f(root), 'triangle', 0.16, 0.05, 0.3);
+    if (G.bass === 'roots') [0, 2].forEach(q => tone(ac, out, bt + q * B, B * 0.9, m2f(root), 'triangle', 0.2));
+    if (G.bass === 'walk') [0, 2, 4, 5].forEach((iv, q) => tone(ac, out, bt + q * B, B * 0.9, m2f(song.midiOf(deg + iv) - 24), 'triangle', 0.2));
+    if (G.bass === 'eighths') for (let i = 0; i < 8; i++) tone(ac, out, bt + i * B / 2, B * 0.42, m2f(root), 'square', 0.07, 0.005, 0.03, 600);
+    for (let q = 0; q < 4; q++) {
+      const t = bt + q * B;
+      if (G.drums === 'pop' || G.drums === 'punk') {
+        if (q % 2 === 0) kick(ac, out, t);
+        if (q % 2 === 1) hit(ac, out, nb, t, 'bandpass', 1800, 0.18, G.drums === 'punk' ? 0.5 : 0.35);
+        hit(ac, out, nb, t, 'highpass', 7000, 0.05, 0.12); hit(ac, out, nb, t + B / 2, 'highpass', 7000, 0.05, 0.1);
+        if (G.drums === 'punk' && q === 2) kick(ac, out, t + B / 2, 0.7);
+      } else if (G.drums === 'stomp') {
+        if (q % 2 === 0) kick(ac, out, t, 1);
+        else hit(ac, out, nb, t, 'bandpass', 1200, 0.12, 0.45);
+      } else if (G.drums === 'brush') {
+        if (q % 2 === 1) hit(ac, out, nb, t, 'lowpass', 3000, 0.25, 0.2);
+        hit(ac, out, nb, t, 'highpass', 6000, 0.08, 0.06); hit(ac, out, nb, t + B * 0.66, 'highpass', 6000, 0.06, 0.05);
+      }
+    }
+  });
+}
+function wavBlob(buf) {
+  const d = buf.getChannelData(0), sr = buf.sampleRate, n = d.length, ab = new ArrayBuffer(44 + n * 2), v = new DataView(ab);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true);
+  v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  let peak = 0; for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(d[i]));
+  const g = peak > 0.98 ? 0.98 / peak : 1;
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i] * g)) * 32767, true);
+  return new Blob([ab], { type: 'audio/wav' });
+}
+async function songWav(song) {
+  const sr = 22050, ac = new OfflineAudioContext(1, Math.ceil(song.duration * sr), sr);
+  scheduleSong(ac, song, 0.05);
+  return wavBlob(await ac.startRendering());
+}
+function songLyrics(song) {
+  return `${song.title}\n(${song.genre.name})\n\n` + song.sections.map(s => `[${s.label}]\n` + s.lines.map(i => song.lines[i].text).join('\n')).join('\n\n') + '\n';
+}
+const fmtTime = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+function renderSong() {
+  const s = currentSong();
+  $('#songSheet').innerHTML = `
+    <div class="song-top">
+      <div><div class="song-title">${esc(s.title)}</div><div class="mood-note">${esc(s.genre.name)} · ${fmtTime(s.duration)}</div></div>
+      <button class="btn primary" data-song="play">${songPlay ? '■ Stop' : '▶ Play'}</button>
+    </div>
+    ${s.sections.map(sec => `<div class="sec"><div class="sec-label">${sec.label}</div>${sec.lines.map(i => `<p class="ly" data-i="${i}">${esc(s.lines[i].text)}</p>`).join('')}</div>`).join('')}`;
+}
+let songPlay = null;
+function stopSong() {
+  if (!songPlay) return;
+  const sp = songPlay; songPlay = null;
+  sp.timers.forEach(clearTimeout); cancelAnimationFrame(sp.raf);
+  try { speechSynthesis.cancel(); } catch {}
+  sp.ac.close().catch(() => {});
+  const b = $('#songSheet [data-song=play]'); if (b) b.textContent = '▶ Play';
+  document.querySelectorAll('#songSheet .ly.now').forEach(x => x.classList.remove('now'));
+}
+function playSong() {
+  stopSong();
+  const song = currentSong(), ac = new AudioContext(), t0 = ac.currentTime + 0.2;
+  scheduleSong(ac, song, t0);
+  const sp = songPlay = { ac, timers: [], raf: 0 };
+  if (studio.song.voice && 'speechSynthesis' in window) {
+    song.lines.forEach(l => sp.timers.push(setTimeout(() => {
+      const u = new SpeechSynthesisUtterance(l.text);
+      const words = l.text.split(/\s+/).length;
+      u.rate = Math.max(0.7, Math.min(1.6, words / ((l.end - l.start) * 2.6)));
+      u.pitch = song.genre.pitch; u.volume = 1;
+      speechSynthesis.speak(u);
+    }, (l.start + 0.2) * 1000)));
+  }
+  $('#songSheet [data-song=play]').textContent = '■ Stop';
+  let cur = -1;
+  const tick = () => {
+    if (songPlay !== sp) return;
+    const t = ac.currentTime - t0;
+    if (t > song.duration) { stopSong(); return; }
+    const i = song.lines.findIndex(l => t >= l.start && t < l.end);
+    if (i !== cur) {
+      cur = i;
+      document.querySelectorAll('#songSheet .ly').forEach(x => x.classList.toggle('now', +x.dataset.i === i));
+    }
+    sp.raf = requestAnimationFrame(tick);
+  };
+  sp.raf = requestAnimationFrame(tick);
+}
+$('#songSheet').onclick = ev => { if (ev.target.closest('[data-song=play]')) songPlay ? stopSong() : playSong(); };
+
+/* ---------- Studio rendering ---------- */
+function stopAnim() { if (live) live.noLoop(); stopSong(); }
+function syncPanel() {
+  const m = studio.make;
+  document.querySelectorAll('#panel [data-for]').forEach(el => { el.style.display = el.dataset.for.split(' ').includes(m) ? '' : 'none'; });
+  if (m === 'text' && studio.layout === 'button') $('#shapeRow').style.display = 'none';
+  if (!(m === 'text' && studio.layout === 'button')) $('#linkRow').style.display = 'none';
+  if (m === 'poster' && !studio.poster.img) $('#fadeRow').style.display = 'none';
+  const { bg, fg } = colors();
+  $('#bgCol').value = bg; $('#fgCol').value = fg;
+  $('#colNote').textContent = m === 'sticker' ? 'Sticker · Text' : 'Background · Text';
+  $('#copyBtn').textContent = MAKES[m].copy;
+  $('#saveBtn').textContent = MAKES[m].save;
+  $('#liveHint').textContent = m === 'text' && studio.interact === 'none' ? '' : MAKES[m].hint;
+  document.querySelectorAll('#makes button').forEach(b => b.classList.toggle('on', b.dataset.make === m));
+}
+function renderPreview() {
+  const e = currentEntry(); if (!e) return;
+  const m = studio.make;
+  syncPanel();
+  $('#p5stage').style.display = m === 'text' || m === 'gif' ? '' : 'none';
+  $('#preview').style.display = m === 'sticker' || m === 'poster' ? '' : 'none';
+  $('#songSheet').style.display = m === 'song' ? '' : 'none';
+  if (m !== 'song') stopSong();
+  if (m === 'text' || m === 'gif') startLive(); else if (live) live.noLoop();
+  if (m === 'sticker') { preview.width = preview.height = 1080; drawSticker(pctx, 1080, e, opts(), true); }
+  if (m === 'poster') { const [w, h] = POSTER_SIZES[studio.poster.ratio]; preview.width = w; preview.height = h; drawPoster(pctx, w, h, e, opts()); }
+  if (m === 'song' && !songPlay) renderSong();
+}
+async function refreshStudio() { await ensureFont(); renderPreview(); }
+
+function openStudio() {
+  const has = entries.length > 0;
+  $('#studio').style.display = has ? '' : 'none';
+  $('#makes').style.display = has ? '' : 'none';
+  $('#entrySelect').style.display = has ? '' : 'none';
+  $('#mobilizeEmpty').style.display = has ? 'none' : '';
+  if (!has) return;
+  if (!currentEntry()) studio.entryId = entries[entries.length - 1].id;
+  $('#entrySelect').innerHTML = entries.map(e => `<option value="${e.id}">${esc(e.text.slice(0, 60))}${e.text.length > 60 ? '…' : ''}</option>`).join('');
+  $('#entrySelect').value = studio.entryId;
+  refreshStudio();
+}
+$('#makes').onclick = ev => {
+  const b = ev.target.closest('button[data-make]'); if (!b) return;
+  studio.make = b.dataset.make;
+  renderPreview();
+};
+$('#entrySelect').onchange = ev => { studio.entryId = ev.target.value; stopSong(); refreshStudio(); };
+$('#fontSel').onchange = ev => { studio.font = ev.target.value; refreshStudio(); };
+const onInput = (sel, fn, ev = 'oninput') => { $(sel)[ev] = e => { fn(e.target); renderPreview(); }; };
+onInput('#sizeSel', t => studio.size = +t.value);
+onInput('#lhSel', t => studio.lh = +t.value);
+onInput('#lsSel', t => studio.letter = +t.value);
+onInput('#attribChk', t => studio.attrib = t.checked, 'onchange');
+onInput('#bgCol', t => { if (studio.colors[studio.make]) studio.colors[studio.make][0] = t.value; });
+onInput('#fgCol', t => { if (studio.colors[studio.make]) studio.colors[studio.make][1] = t.value; });
+onInput('#shapeSel', t => studio.shape = t.value, 'onchange');
+onInput('#animSel', t => studio.anim = t.value, 'onchange');
+onInput('#speedSel', t => studio.speed = +t.value);
+onInput('#interactSel', t => studio.interact = t.value, 'onchange');
+onInput('#linkIn', t => studio.link = t.value.trim());
+onInput('#tiltSel', t => studio.sticker.tilt = +t.value);
+onInput('#outlineChk', t => studio.sticker.outline = t.checked, 'onchange');
+onInput('#fadeSel', t => studio.poster.fade = +t.value);
+onInput('#songGenre', t => { stopSong(); studio.song.genre = t.value; }, 'onchange');
+onInput('#songTempo', t => { stopSong(); studio.song.tempo = +t.value; }, 'onchange');
+onInput('#songVoice', t => studio.song.voice = t.checked, 'onchange');
+$('#songNew').onclick = () => { stopSong(); studio.song.seed = Math.floor(Math.random() * 1e6); renderPreview(); };
+function bindSeg(sel, set) {
+  document.querySelectorAll(sel + ' button').forEach(b => b.onclick = () => {
+    set(b.dataset.v);
+    document.querySelectorAll(sel + ' button').forEach(x => x.classList.toggle('on', x === b));
+    renderPreview();
+  });
+}
+bindSeg('#alignSeg', v => studio.align = v);
+bindSeg('#italicSeg', v => studio.italic = v);
+bindSeg('#layoutSeg', v => studio.layout = v);
+bindSeg('#stShapeSeg', v => studio.sticker.shape = v);
+bindSeg('#ratioSeg', v => studio.poster.ratio = v);
+bindSeg('#playoutSeg', v => studio.poster.layout = v);
+
+/* ---------- Exports ---------- */
+let gifLib = null;
+// Run fn against a hidden, non-looping copy of the text sketch at a fixed width.
+function withStillSketch(width, fn) {
+  return new Promise((res, rej) => {
+    const div = document.createElement('div');
+    div.style.cssText = 'position:fixed;left:-99999px;top:0';
+    document.body.appendChild(div);
+    const cfg = sketchCfg();
+    new p5(p => lcSketch(p, cfg, {
+      width: () => width, still: true,
+      onReady: async () => { try { await document.fonts.ready; p.lcRelayout(); res(await fn(p)); } catch (e) { rej(e); } finally { setTimeout(() => { p.remove(); div.remove(); }); } },
+    }), div);
+  });
+}
+async function makeTextGif() {
+  gifLib = gifLib || await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js');
+  const { GIFEncoder, quantize, applyPalette } = gifLib;
+  return withStillSketch(540, async p => {
+    const L = studio.anim === 'none' ? 1 : p.lcLoopLen(), N = Math.max(12, Math.min(60, Math.round(L * 15)));
+    const c = document.createElement('canvas'); c.width = p.width; c.height = p.height;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    const gif = GIFEncoder();
+    for (let i = 0; i < N; i++) {
+      p.lcRenderAt(i / N * L);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(p.canvas, 0, 0, c.width, c.height);
+      const data = ctx.getImageData(0, 0, c.width, c.height).data;
+      const palette = quantize(data, 256);
+      gif.writeFrame(applyPalette(data, palette), c.width, c.height, { palette, delay: Math.round(L * 1000 / N) });
+      if (i % 5 === 4) await new Promise(r => setTimeout(r));
+    }
+    gif.finish();
+    return new Blob([gif.bytes()], { type: 'image/gif' });
+  });
+}
+function makeTextPng() {
+  const t = p => (studio.anim === 'typewriter' || studio.anim === 'fade') ? p.lcLoopLen() * 0.85 : 0;
+  return withStillSketch(1080, p => { p.lcRenderAt(t(p)); return new Promise(r => p.canvas.toBlob(r, 'image/png')); });
+}
+const P5_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js';
+function exportParts() {
+  const cfg = sketchCfg();
+  const f = FONTS.find(x => x.name === cfg.font);
+  const fonts = fontsHref([f, ...(f.name === 'Inter' ? [] : [{ name: 'Inter', w: 500 }])]);
+  return { cfg, fonts, json: JSON.stringify(cfg).replace(/</g, '\\u003c') };
+}
+function interactiveHtml() {
+  const { cfg, fonts, json } = exportParts();
+  const widthFn = cfg.layout === 'button' ? 'Math.min(innerWidth - 32, 480)' : 'Math.min(innerWidth - 32, innerHeight - 32, 900)';
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(cfg.text.slice(0, 60))}</title>
+<link rel="stylesheet" href="${fonts}">
+<style>html,body{margin:0;height:100%;background:${cfg.layout === 'button' ? '#f3f6ff' : cfg.bg}}body{display:grid;place-items:center}canvas{display:block;border-radius:10px}</style>
+</head>
+<body>
+<div id="lc"></div>
+<script src="${P5_SRC}"><\/script>
+<script>
+${lcSketch.toString()}
+const cfg = ${json};
+document.fonts.ready.then(() => new p5(p => lcSketch(p, cfg, { width: () => ${widthFn} }), document.getElementById('lc')));
+<\/script>
+</body>
+</html>
+`;
+}
+function embedCode() {
+  const { cfg, fonts, json } = exportParts();
+  const id = 'lc-' + uid();
+  const widthFn = cfg.layout === 'button' ? '320' : `Math.min(document.getElementById('${id}').parentElement.clientWidth || 500, 500)`;
+  return `<!-- Confusion: animated ${cfg.layout} (made with p5.js) -->
+<link rel="stylesheet" href="${fonts}">
+<div id="${id}" style="display:inline-block"></div>
+<script src="${P5_SRC}"><\/script>
+<script>
+(function () {
+${lcSketch.toString()}
+var cfg = ${json};
+new p5(function (p) { lcSketch(p, cfg, { width: function () { return ${widthFn}; } }); }, '${id}');
+})();
+<\/script>
+`;
+}
+function canvasBlob(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'));
+  return new Promise(r => c.toBlob(r, 'image/png'));
+}
+function makeBlob() {
+  const e = currentEntry(), m = studio.make;
+  if (m === 'gif') return makeTextGif();
+  if (m === 'sticker') return canvasBlob(512, 512, ctx => drawSticker(ctx, 512, e, opts(), false));
+  if (m === 'poster') { const [w, h] = POSTER_SIZES[studio.poster.ratio]; return canvasBlob(w, h, ctx => drawPoster(ctx, w, h, e, opts())); }
+  if (m === 'song') return songWav(currentSong());
+  return Promise.resolve(new Blob([interactiveHtml()], { type: 'text/html' }));
+}
+const EXT = { text: 'html', gif: 'gif', sticker: 'png', poster: 'png', song: 'wav' };
+const fileName = () => `${slug(currentEntry().text)}-${studio.make}.${EXT[studio.make]}`;
+const BUSY = { gif: 'Building your GIF…', song: 'Recording your song…' };
+let busy = false;
+async function withBusy(fn) {
+  if (busy) return;
+  busy = true;
+  const btns = ['#copyBtn', '#saveBtn', '#shareBtn'].map(s => $(s));
+  btns.forEach(b => b.disabled = true);
+  if (BUSY[studio.make]) toast(BUSY[studio.make]);
+  try { await fn(); }
+  catch (err) { console.error(err); toast('Something went wrong making that. Try again?'); }
+  finally { busy = false; btns.forEach(b => b.disabled = false); }
+}
+$('#saveBtn').onclick = () => withBusy(async () => {
+  download(await makeBlob(), fileName());
+  toast(studio.make === 'text' ? 'Saved. Open the .html file in any browser, or send it to someone.' : 'Saved ' + fileName());
+});
+$('#copyBtn').onclick = () => withBusy(async () => {
+  const m = studio.make;
+  try {
+    if (m === 'text') { await navigator.clipboard.writeText(embedCode()); toast(`Embed code copied. Paste it into any web page to add your ${studio.layout}.`); return; }
+    if (m === 'song') { await navigator.clipboard.writeText(songLyrics(currentSong())); toast('Lyrics copied'); return; }
+    const png = m === 'gif' ? makeTextPng() : makeBlob();
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+    toast(m === 'gif' ? 'Copied a still. Clipboards can’t hold GIFs, so use Save for the animation.' : 'Copied');
+  } catch { toast('This browser blocked copying. Try Save instead.'); }
+});
+$('#shareBtn').onclick = () => withBusy(async () => {
+  const e = currentEntry(), blob = await makeBlob();
+  const file = new File([blob], fileName(), { type: blob.type });
+  const text = studio.make === 'song' ? songLyrics(currentSong()) : `${displayText(e)}${metaLine(e) ? '\n' + metaLine(e) : ''}\n\nLife: confusing, but better.`;
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], text, title: 'A misunderstanding, mobilized' }); } catch {}
+  } else {
+    download(file, file.name);
+    try { await navigator.clipboard.writeText(text); } catch {}
+    toast('Sharing isn’t available here, so it’s saved and the caption is copied.');
+  }
+});
+
+/* =========================================================
+   Morning confusion: one log a day, by notification or calendar
+   ========================================================= */
+const MKEY = 'love-and-confusion.morning';
+let morning = (() => { try { return { on: false, time: '08:00', last: '', ...JSON.parse(localStorage.getItem(MKEY) || '{}') }; } catch { return { on: false, time: '08:00', last: '' }; } })();
+function saveMorning() { try { localStorage.setItem(MKEY, JSON.stringify(morning)); } catch {} }
+const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const dayNum = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+// Every log comes up once per cycle, in a shuffled order that changes each cycle.
+function pickForDay(d) {
+  if (!entries.length) return null;
+  const ids = entries.map(e => e.id).sort(), n = ids.length, dn = dayNum(d);
+  const R = rng(hash(ids.join('|')) + Math.floor(dn / n));
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  return entries.find(e => e.id === ids[dn % n]);
+}
+function notifyToday() {
+  const e = pickForDay(new Date());
+  if (!e || !('Notification' in window) || Notification.permission !== 'granted') return false;
+  try {
+    const n = new Notification('Today’s confusion', { body: displayText(e) + (metaLine(e) ? '\n' + metaLine(e) : ''), tag: 'lc-morning' });
+    n.onclick = () => { window.focus(); show('log'); flashEntry(e.id); n.close(); };
+    return true;
+  } catch { return false; }
+}
+function checkMorning() {
+  if (!morning.on) return;
+  const now = new Date(), key = dayKey(now), [h, m] = morning.time.split(':').map(Number);
+  if (morning.last === key || now.getHours() * 60 + now.getMinutes() < h * 60 + m) return;
+  if (notifyToday()) { morning.last = key; saveMorning(); }
+}
+setInterval(checkMorning, 30000);
+
+function icsCalendar(days = 30) {
+  const [h, m] = morning.time.split(':').map(Number), pad = n => String(n).padStart(2, '0');
+  const fmt = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+  const escI = s => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  const enc = new TextEncoder();
+  const fold = line => {
+    const out = []; let cur = '', bytes = 0;
+    for (const ch of line) {
+      const b = enc.encode(ch).length;
+      if (bytes + b > 73) { out.push(cur); cur = ' '; bytes = 1; }
+      cur += ch; bytes += b;
+    }
+    out.push(cur); return out.join('\r\n');
+  };
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Confusion//Morning confusion//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Morning confusion'];
+  const first = new Date(); first.setHours(h, m, 0, 0);
+  if (first < new Date()) first.setDate(first.getDate() + 1);
+  for (let i = 0; i < days; i++) {
+    const s = new Date(first); s.setDate(first.getDate() + i);
+    const end = new Date(s.getTime() + 10 * 60000), e = pickForDay(s);
+    if (!e) break;
+    const short = e.text.length > 60 ? e.text.slice(0, 57) + '…' : e.text;
+    const desc = [displayText(e), metaLine(e), e.context, e.wonder && '? ' + e.wonder, '', 'Life: confusing, but better.'].filter(x => x != null && x !== false).join('\n');
+    L.push('BEGIN:VEVENT', `UID:lc-${fmt(s)}-${e.id}@love-and-confusion`, `DTSTAMP:${stamp}`, `DTSTART:${fmt(s)}`, `DTEND:${fmt(end)}`,
+      `SUMMARY:${escI('Today’s confusion: ' + short)}`, `DESCRIPTION:${escI(desc)}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0M', `DESCRIPTION:${escI(short)}`, 'END:VALARM', 'END:VEVENT');
+  }
+  L.push('END:VCALENDAR');
+  return L.map(fold).join('\r\n') + '\r\n';
+}
+function syncMorningDialog() {
+  $('#mTime').value = morning.time;
+  const supported = 'Notification' in window, perm = supported ? Notification.permission : 'unsupported';
+  $('#mOn').textContent = morning.on ? 'Turn off' : 'Turn on';
+  $('#mOn').classList.toggle('primary', !morning.on);
+  $('#mStatus').textContent = !supported ? 'This browser doesn’t support notifications. Use the calendar option below.'
+    : perm === 'denied' ? 'Notifications are blocked for this page. Allow them in your browser settings, or use the calendar option.'
+    : morning.on ? `On. You’ll get one at ${morning.time} each morning while the app is open (or when you next open it).` : 'Off.';
+  $('#bellBtn').classList.toggle('on', morning.on);
+}
+$('#bellBtn').onclick = () => { syncMorningDialog(); $('#mdlg').showModal(); };
+$('#mTime').onchange = ev => { morning.time = ev.target.value || '08:00'; morning.last = ''; saveMorning(); syncMorningDialog(); };
+$('#mOn').onclick = async () => {
+  if (morning.on) { morning.on = false; saveMorning(); syncMorningDialog(); renderToday(); return; }
+  if (!('Notification' in window)) { syncMorningDialog(); return; }
+  let perm = Notification.permission;
+  if (perm === 'default') perm = await Notification.requestPermission();
+  morning.on = perm === 'granted';
+  saveMorning(); syncMorningDialog(); renderToday();
+  if (morning.on) toast(`Morning confusion is on for ${morning.time}.`);
+};
+$('#mIcs').onclick = () => {
+  if (!entries.length) { toast('Log something first.'); return; }
+  download(new Blob([icsCalendar(30)], { type: 'text/calendar' }), 'morning-confusion.ics');
+  toast('Open the downloaded file to add 30 mornings of confusion to your calendar.');
+};
+$('#mTest').onclick = async () => {
+  if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission();
+  if (!notifyToday()) toast('Notifications aren’t allowed here, but today’s pick is at the top of your log.');
+  syncMorningDialog();
+};
+
+function renderToday() {
+  const e = pickForDay(new Date()), box = $('#todayBox');
+  if (!e) { box.innerHTML = ''; return; }
+  box.innerHTML = `
+    <div class="today">
+      <div class="today-label">☀️ Today’s confusion</div>
+      <p class="today-text">${esc(displayText(e))}</p>
+      ${metaLine(e) ? `<p class="meta">${esc(metaLine(e))}</p>` : ''}
+      <div class="today-actions">
+        <button class="btn primary" data-today="mob" data-id="${e.id}">Mobilize it</button>
+        ${morning.on ? '' : '<button class="btn" data-today="bell">🔔 Send me one every morning</button>'}
+      </div>
+    </div>`;
+}
+$('#todayBox').onclick = ev => {
+  const b = ev.target.closest('button[data-today]'); if (!b) return;
+  if (b.dataset.today === 'bell') $('#bellBtn').click();
+  else { studio.entryId = b.dataset.id; show('mobilize'); }
+};
+function flashEntry(id) {
+  const card = document.querySelector(`#list button[data-id="${id}"]`)?.closest('.card');
+  if (!card) return;
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash');
+}
+
+/* =========================================================
+   Script writer
+   ========================================================= */
+let scriptSel = null, scriptSeed = 1, lastScript = '';
+function renderChecklist() {
+  if (!scriptSel) scriptSel = new Set(entries.map(e => e.id));
+  const cl = $('#checklist');
+  if (!entries.length) { cl.innerHTML = '<p class="mood-note">No logs yet.</p>'; return; }
+  cl.innerHTML = entries.map(e => `
+    <label><input type="checkbox" data-id="${e.id}" ${scriptSel.has(e.id) ? 'checked' : ''}>
+      <span>${esc(e.text.slice(0, 80))}${e.text.length > 80 ? '…' : ''}</span></label>`).join('');
+}
+$('#checklist').onchange = ev => { const id = ev.target.dataset.id; ev.target.checked ? scriptSel.add(id) : scriptSel.delete(id); };
+$('#allBtn').onclick = () => { scriptSel = new Set(entries.map(e => e.id)); renderChecklist(); };
+$('#noneBtn').onclick = () => { scriptSel = new Set(); renderChecklist(); };
+
+const GENRES = {
+  comedy: {
+    titles: ['THE {K} INCIDENT', 'NOBODY ASKED ABOUT THE {K}', 'A BRIEF HISTORY OF {K}', '{K}: A MISUNDERSTANDING'],
+    open: ['A perfectly ordinary moment, about to be ruined by language.', 'Everything is normal. This will not last.', 'The air is thick with things nobody will explain.'],
+    paren: ['(completely serious)', '(as if it’s obvious)', '(mid-sandwich)', '(with unearned confidence)', '(to no one)'],
+    react: ['Sorry, did you say “{k}”?', 'I’m going to need you to define “{k}.”', 'Is “{k}” a metaphor, or…?', 'That explains nothing. I love it.', 'Okay but which {k}?'],
+    reply: ['(shrugs) You heard me.', '(already leaving) Exactly.', 'It’s not that deep.', '(beat) Anyway.', 'Look it up.'],
+    vo: ['I did not look it up.', 'I will be thinking about this until I die.', 'Nobody else seemed bothered. That bothered me.'],
+    trans: ['SMASH CUT TO:', 'CUT TO:', 'HARD CUT TO:'],
+    finale: 'I understand nothing. Best week of my life.',
+  },
+  noir: {
+    titles: ['THE {K} AFFAIR', 'A CITY CALLED {K}', 'DEAD MEN DON’T SAY “{K}”', 'THE LONG {K}'],
+    open: ['Rain. Or something like it. The kind of light that keeps secrets.', 'Neon hums. Somewhere a cup of coffee goes cold.', 'Smoke hangs in the air like an unanswered question.'],
+    paren: ['(low)', '(from the shadows)', '(lighting a cigarette that isn’t there)', '(not meeting your eyes)'],
+    react: ['“{k}.” What’s that supposed to mean?', 'You want to tell me about the {k}, or do I have to guess?', 'Funny. Nobody mentioned a {k}.'],
+    reply: ['(stepping back into the dark) You’ll figure it out.', 'Some things you don’t ask twice.', '(exits)'],
+    vo: ['It was a clue. I just didn’t know to what.', 'In this town, nobody says what they mean. I wrote it down anyway.', 'I filed it under “unsolved.” The file was getting thick.'],
+    trans: ['DISSOLVE TO:', 'CUT TO:', 'FADE TO:'],
+    finale: 'The city never explained itself. I stopped asking it to.',
+  },
+  drama: {
+    titles: ['WHAT {K} MEANT', 'THINGS THEY SAID ABOUT {K}', 'SMALL HOURS, {K}', 'THE WEIGHT OF {K}'],
+    open: ['Light falls softly. Nobody here knows they are about to be remembered.', 'An ordinary afternoon, the kind you only notice years later.', 'Quiet. The world holds its breath for a moment.'],
+    paren: ['(quietly)', '(not looking up)', '(with weight)', '(almost to themselves)'],
+    react: ['What do you mean, “{k}”?', 'I don’t think I understand. Tell me again?', '(softly) {K}…'],
+    reply: ['(a small smile) You will.', 'Someday it’ll make sense.', '(says nothing, which says everything)'],
+    vo: ['I didn’t understand it then. I’m not sure I do now.', 'Some sentences you carry with you like a stone in your pocket.', 'I wrote it down so I wouldn’t lose it.'],
+    trans: ['DISSOLVE TO:', 'FADE TO:', 'CUT TO:'],
+    finale: 'Maybe I’m not supposed to understand. Maybe I’m supposed to remember.',
+  },
+  doc: {
+    titles: ['PLANET {K}', 'THE SECRET LIFE OF {K}', '{K}: A NATURAL HISTORY', 'WILD {K}'],
+    open: ['Here, in its natural habitat, the human gathers.', 'Dawn breaks over the territory. The herd begins to communicate.', 'Few have witnessed what happens next.'],
+    paren: ['(calling out)', '(a territorial display)', '(signalling to the group)'],
+    react: ['({k}?)', '(tilts head at “{k}”)', '(freezes)'],
+    reply: ['(moves on, unbothered)', '(grooms self)', '(returns to foraging)'],
+    vo: ['The observer, deeply confused, records the sound for further study.', 'Remarkable. The meaning, as ever, remains unknown to science.', 'Researchers have been puzzling over this call for decades.'],
+    trans: ['CUT TO:', 'DISSOLVE TO:'],
+    finale: 'And so the observer returns to the nest, carrying these phrases like shiny stones.',
+  },
+};
+const OUTDOOR = /park|street|outside|beach|trail|lot|road|garden|field|sidewalk|bus stop|corner|yard|forest|bridge|platform|plaza|square/i;
+function wrapPlain(text, width) {
+  const words = text.split(/\s+/), out = []; let cur = '';
+  for (const w of words) { if ((cur + ' ' + w).trim().length > width && cur) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }
+  if (cur) out.push(cur); return out;
+}
+function writeScript(list, genre, seed) {
+  const G = GENRES[genre], R = rng(seed);
+  const last = new Map();
+  const pick = a => { let v; do { v = a[Math.floor(R() * a.length)]; } while (a.length > 1 && v === last.get(a)); last.set(a, v); return v; };
+  const fill = (s, k) => s.replace(/\{k\}/g, k).replace(/\{K\}/g, k.charAt(0).toUpperCase() + k.slice(1));
+  const out = [];
+  const W = 62;
+  const center = s => ' '.repeat(Math.max(0, Math.floor((W - s.length) / 2))) + s;
+  const action = s => { wrapPlain(s, W).forEach(l => out.push(l)); out.push(''); };
+  const speak = (name, paren, line) => {
+    out.push(' '.repeat(22) + name);
+    if (paren) out.push(' '.repeat(16) + paren);
+    wrapPlain(line, 36).forEach(l => out.push(' '.repeat(10) + l));
+    out.push('');
+  };
+  const nameOf = e => {
+    const w = (e.who || '').trim();
+    if (!w) return 'A STRANGER';
+    if (/^(me|i|myself)$/i.test(w)) return 'YOU (EARLIER)';
+    return w.toUpperCase().replace(/^MY /, 'YOUR ');
+  };
+  const narrator = genre === 'doc';
+  const listener = narrator ? 'THE OBSERVER' : 'YOU';
+
+  const allText = list.map(e => e.text).join(' ');
+  const title = fill(pick(G.titles), keyword(allText, R)).toUpperCase();
+  out.push(center(title), '', center('a short script of misunderstandings'), '', '', 'FADE IN:', '');
+
+  list.forEach((e, i) => {
+    const where = (e.where || pick(['SOMEWHERE NEARBY', 'A HALLWAY', 'THE KITCHEN', 'A WAITING ROOM'])).toUpperCase();
+    const ie = OUTDOOR.test(where) ? 'EXT.' : 'INT.';
+    const tod = i === 0 ? 'DAY' : pick(['DAY', 'NIGHT', 'LATER', 'MOMENTS LATER', 'MORNING']);
+    out.push(`${i + 1}. ${ie} ${where} — ${tod}`, '');
+    if (narrator) speak('NARRATOR (V.O.)', null, pick(G.open));
+    else action(pick(G.open));
+    if (e.context) narrator ? speak('NARRATOR (V.O.)', null, e.context) : action(e.context);
+    const k = keyword(e.text, R);
+    if (e.kind === 'quote') {
+      const who = nameOf(e);
+      if (!narrator) action(`${who} is here. You are within earshot.`);
+      speak(who, pick(G.paren), e.text.replace(/^["“]|["”]$/g, ''));
+      speak(listener, null, fill(pick(G.react), k));
+      speak(who, null, pick(G.reply));
+    } else {
+      const lead = e.kind === 'sight' ? 'You see it:' : 'You witness it:';
+      narrator ? speak('NARRATOR (V.O.)', null, e.text) : action(`${lead} ${e.text}`);
+      speak(listener, null, fill(pick(G.react), k));
+    }
+    speak(narrator ? 'NARRATOR (V.O.)' : `${listener} (V.O.)`, null, pick(G.vo));
+    if (e.wonder) speak(`${listener} (V.O.)`, null, `I still need to know: ${e.wonder}`);
+    out.push(' '.repeat(46) + pick(G.trans), '');
+  });
+
+  out.push(`${list.length + 1}. INT. ${listener === 'YOU' ? 'YOUR' : 'THE OBSERVER’S'} HEAD — LATER THAT NIGHT`, '');
+  action(`Lights off. Eyes open. One by one, the voices come back, all at once.`);
+  list.filter(e => e.kind === 'quote').forEach(e => {
+    const words = e.text.replace(/^["“]|["”]$/g, '').split(/\s+/);
+    speak(nameOf(e), '(echoing)', words.slice(0, 6).join(' ') + (words.length > 6 ? '…' : ''));
+  });
+  speak(narrator ? 'NARRATOR (V.O.)' : listener, null, G.finale);
+  out.push(' '.repeat(46) + 'FADE OUT.', '', center('THE END'));
+  return out.join('\n');
+}
+function runScript() {
+  const list = entries.filter(e => scriptSel.has(e.id)).sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.created - b.created);
+  if (!list.length) { toast('Pick at least one log to include.'); return; }
+  lastScript = writeScript(list, $('#genreSel').value, scriptSeed);
+  $('#scriptOut').textContent = lastScript;
+  $('#scriptPh').style.display = 'none';
+  $('#scriptActions').style.display = '';
+}
+$('#writeBtn').onclick = () => { scriptSeed = Math.floor(Math.random() * 1e6); runScript(); };
+$('#rewriteBtn').onclick = () => { scriptSeed = Math.floor(Math.random() * 1e6); runScript(); };
+$('#copyScriptBtn').onclick = async () => { try { await navigator.clipboard.writeText(lastScript); toast('Script copied'); } catch { toast('Copy blocked. Try Save.'); } };
+$('#saveScriptBtn').onclick = () => download(new Blob([lastScript], { type: 'text/plain' }), 'misunderstandings-script.txt');
+$('#shareScriptBtn').onclick = async () => {
+  if (navigator.share) { try { await navigator.share({ title: 'A script of misunderstandings', text: lastScript }); } catch {} }
+  else { try { await navigator.clipboard.writeText(lastScript); toast('Sharing isn’t available here, so the script is copied instead.'); } catch {} }
+};
+
+/* =========================================================
+   Text groups: Messages links + Apple Shortcuts auto-send
+   ========================================================= */
+const TKEY = 'love-and-confusion.text';
+let tcfg = (() => {
+  const d = { groups: [], ask: true, only: [], auto: { on: false, shortcut: 'Confusion' } };
+  try { const s = JSON.parse(localStorage.getItem(TKEY) || '{}'); return { ...d, ...s, auto: { ...d.auto, ...(s.auto || {}) } }; } catch { return d; }
+})();
+function saveText() { try { localStorage.setItem(TKEY, JSON.stringify(tcfg)); } catch {} }
+
+const IS_APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
+function recipients(to) {
+  return to.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).map(s => s.includes('@') ? s : s.replace(/[^\d+]/g, '')).filter(Boolean);
+}
+function smsHref(to, body) {
+  const b = encodeURIComponent(body);
+  if (IS_APPLE) return to.length > 1 ? `sms://open?addresses=${to.join(',')}/&body=${b}` : `sms:${to[0] || ''}&body=${b}`;
+  return `sms:${to.join(',')}?body=${b}`;
+}
+function shortcutHref(body) {
+  return `shortcuts://run-shortcut?name=${encodeURIComponent(tcfg.auto.shortcut || 'Confusion')}&input=text&text=${encodeURIComponent(body)}`;
+}
+function msgFor(e) {
+  return [
+    'Something confusing just happened 🤔', '',
+    displayText(e),
+    metaLine(e),
+    e.context,
+    e.wonder && '? ' + e.wonder,
+    '', '(logged in Confusion)',
+  ].filter(x => x != null && x !== false).join('\n').replace(/\n{3,}/g, '\n\n');
+}
+const matchesFilter = e => !tcfg.only.length || (e.reasons || []).some(r => tcfg.only.includes(r));
+
+function afterNewLog(e) {
+  if (!matchesFilter(e)) return;
+  if (tcfg.auto.on && tcfg.auto.shortcut) {
+    location.href = shortcutHref(msgFor(e));
+    toast('Sending it to your group with your Shortcut…');
+    return;
+  }
+  if (tcfg.ask && tcfg.groups.some(g => recipients(g.to).length)) openSend(e);
+}
+
+/* ---------- Send sheet ---------- */
+function renderSendList() {
+  const body = $('#sMsg').value;
+  const groups = tcfg.groups.filter(g => recipients(g.to).length);
+  $('#sList').innerHTML = (groups.length
+    ? groups.map(g => `<a class="btn" href="${esc(smsHref(recipients(g.to), body))}">💬 Text ${esc(g.name || 'group')}<span>${esc(recipients(g.to).join(', '))}</span></a>`).join('')
+    : `<button type="button" class="btn" data-send="setup">+ Add a group to text</button>`)
+    + (tcfg.auto.on && tcfg.auto.shortcut && IS_APPLE ?`<a class="btn" href="${esc(shortcutHref(body))}">⚡ Run my “${esc(tcfg.auto.shortcut)}” Shortcut<span>sends without tapping</span></a>` : '');
+}
+function openSend(e) {
+  $('#sMsg').value = msgFor(e);
+  renderSendList();
+  $('#sdlg').showModal();
+}
+$('#sMsg').oninput = renderSendList;
+$('#sList').onclick = ev => {
+  if (ev.target.closest('[data-send=setup]')) { $('#sdlg').close(); openTextSettings(); return; }
+  if (ev.target.closest('a')) setTimeout(() => $('#sdlg').close(), 400);
+};
+$('#sCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('#sMsg').value); toast('Message copied'); } catch { toast('Copy blocked. Select the text and copy it instead.'); }
+};
+
+/* ---------- Settings ---------- */
+function renderGroupRows() {
+  if (!tcfg.groups.length) { $('#groupRows').innerHTML = '<span class="mood-note">No groups yet.</span>'; return; }
+  $('#groupRows').innerHTML = tcfg.groups.map(g => `
+    <div class="group-row" data-g="${g.id}">
+      <input class="g-name" placeholder="Group name" value="${esc(g.name)}" aria-label="Group name">
+      <input class="g-to" placeholder="+1 555 123 4567, friend@icloud.com" value="${esc(g.to)}" aria-label="Phone numbers or emails">
+      <button type="button" class="btn ghost" data-del="${g.id}" aria-label="Remove group">✕</button>
+    </div>`).join('');
+}
+function renderOnly() {
+  $('#tOnly').innerHTML = REASONS.map(r => `<button type="button" class="${tcfg.only.includes(r) ? 'on' : ''}" data-r="${esc(r)}">${esc(r)}</button>`).join('');
+}
+function openTextSettings() {
+  renderGroupRows(); renderOnly();
+  $('#tAsk').checked = tcfg.ask;
+  $('#tAuto').checked = tcfg.auto.on;
+  $('#tShortcut').value = tcfg.auto.shortcut;
+  $('#tNameEcho').textContent = tcfg.auto.shortcut || 'Confusion';
+  if (!tcfg.groups.length) { tcfg.groups.push({ id: uid(), name: '', to: '' }); renderGroupRows(); }
+  $('#tdlg').showModal();
+}
+$('#textBtn').onclick = openTextSettings;
+$('#addGroup').onclick = () => { tcfg.groups.push({ id: uid(), name: '', to: '' }); renderGroupRows(); $('#groupRows .group-row:last-child .g-name').focus(); };
+$('#groupRows').oninput = ev => {
+  const row = ev.target.closest('.group-row'); if (!row) return;
+  const g = tcfg.groups.find(x => x.id === row.dataset.g); if (!g) return;
+  if (ev.target.classList.contains('g-name')) g.name = ev.target.value;
+  if (ev.target.classList.contains('g-to')) g.to = ev.target.value;
+  saveText();
+};
+$('#groupRows').onclick = ev => {
+  const b = ev.target.closest('[data-del]'); if (!b) return;
+  tcfg.groups = tcfg.groups.filter(g => g.id !== b.dataset.del); saveText(); renderGroupRows();
+};
+$('#tOnly').onclick = ev => {
+  const b = ev.target.closest('button[data-r]'); if (!b) return;
+  const r = b.dataset.r;
+  tcfg.only = tcfg.only.includes(r) ? tcfg.only.filter(x => x !== r) : [...tcfg.only, r];
+  saveText(); renderOnly();
+};
+$('#tAsk').onchange = ev => { tcfg.ask = ev.target.checked; saveText(); };
+$('#tAuto').onchange = ev => {
+  tcfg.auto.on = ev.target.checked; saveText();
+  if (tcfg.auto.on && !IS_APPLE) toast('Shortcuts only work on iPhone, iPad and Mac.');
+};
+$('#tShortcut').oninput = ev => { tcfg.auto.shortcut = ev.target.value.trim(); $('#tNameEcho').textContent = tcfg.auto.shortcut || 'Confusion'; saveText(); };
+$('#tTest').onclick = () => {
+  location.href = shortcutHref('Testing Confusion 🤔 If you got this, the Shortcut works.');
+  toast('Opening Shortcuts…');
+};
+$('#tdlg').addEventListener('close', () => {
+  tcfg.groups = tcfg.groups.filter(g => g.name.trim() || g.to.trim());
+  saveText();
+});
+
+/* ---------- Boot ---------- */
+renderList();
+checkMorning();
+$('#bellBtn').classList.toggle('on', morning.on);
+document.fonts.ready.then(() => { if (view === 'mobilize') refreshStudio(); });
+</script>
+</body>
+</html>
