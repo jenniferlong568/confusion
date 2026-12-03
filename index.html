@@ -13,50 +13,55 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
 <style>
   :root {
-    --blue: #1d4ed8;
-    --blue-d: #163a9e;
-    --blue-50: #f3f6ff;
-    --blue-100: #e3eaff;
-    --blue-200: #c7d5ff;
-    --ink: #0f1b3d;
-    --muted: #5b6b8f;
-    --line: #d9e2f7;
-    --white: #ffffff;
+    --neon: #2de2ff;
+    --glow: 0 0 6px rgba(45,226,255,.75), 0 0 18px rgba(45,226,255,.35);
+    --blue: #2de2ff;
+    --blue-d: #7beeff;
+    --blue-50: #03080d;
+    --blue-100: #062130;
+    --blue-200: #0d4a63;
+    --ink: #2de2ff;
+    --muted: #1f9ab3;
+    --line: #0b3344;
+    --white: #000000;
     --radius: 14px;
+    color-scheme: dark;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; }
   body {
     font-family: Inter, system-ui, sans-serif;
     color: var(--ink);
-    background: var(--blue-50);
+    background: #000;
     -webkit-font-smoothing: antialiased;
   }
   button, input, select, textarea { font: inherit; color: inherit; }
 
   /* ---------- Header ---------- */
   header {
-    background: var(--white);
-    border-bottom: 1px solid var(--line);
+    background: #000;
     position: sticky; top: 0; z-index: 20;
   }
+  body.home header { position: fixed; left: 0; right: 0; background: linear-gradient(#000 30%, rgba(0,0,0,0)); }
   .bar {
     max-width: 1100px; margin: 0 auto; padding: 14px 16px;
     display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
   }
-  .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; cursor: pointer; }
   .logo {
     width: 34px; height: 34px; border-radius: 10px; background: var(--blue);
     color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 19px;
   }
-  .brand h1 { font-size: 17px; margin: 0; letter-spacing: -0.01em; }
+  .brand h1 { font-size: 17px; margin: 0; letter-spacing: .02em; text-shadow: var(--glow); font-weight: 600; }
   .brand p { margin: 0; font-size: 12px; color: var(--muted); }
-  nav { display: flex; gap: 4px; background: var(--blue-50); padding: 4px; border-radius: 12px; }
+  nav { display: flex; gap: 2px; }
   nav button {
-    border: 0; background: transparent; padding: 8px 14px; border-radius: 9px;
-    font-weight: 600; font-size: 14px; color: var(--muted); cursor: pointer;
+    border: 0; background: transparent; padding: 8px 10px; border-radius: 9px;
+    font-weight: 500; font-size: 14px; color: var(--muted); cursor: pointer;
   }
-  nav button.active { background: var(--white); color: var(--blue); box-shadow: 0 1px 3px rgba(15,27,61,.1); }
+  nav button:hover { color: var(--neon); }
+  nav button.active { color: var(--neon); text-shadow: var(--glow); }
 
   main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 80px; }
   .view { display: none; }
@@ -73,7 +78,7 @@
     cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
   }
   .btn:hover { border-color: var(--blue-200); }
-  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #000; }
   .btn.primary:hover { background: var(--blue-d); }
   .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 6px 8px; }
   .btn.ghost:hover { color: var(--blue); }
@@ -114,10 +119,10 @@
 
   /* ---------- Dialog ---------- */
   dialog {
-    border: 0; border-radius: 18px; padding: 0; width: min(560px, calc(100vw - 32px));
+    border: 1px solid var(--line); background: #000; border-radius: 18px; padding: 0; width: min(560px, calc(100vw - 32px));
     box-shadow: 0 20px 60px rgba(15,27,61,.25); color: var(--ink);
   }
-  dialog::backdrop { background: rgba(15,27,61,.35); }
+  dialog::backdrop { background: rgba(0,0,0,.7); }
   .dlg-head { padding: 18px 22px; border-bottom: 1px solid var(--line); display: flex; align-items: center; }
   .dlg-head h3 { margin: 0; font-size: 18px; flex: 1; }
   .dlg-body { padding: 18px 22px; display: grid; gap: 14px; max-height: 70vh; overflow: auto; }
@@ -147,7 +152,7 @@
     border: 1px solid var(--line); background: var(--white); border-radius: 999px;
     padding: 5px 11px; font-size: 13px; cursor: pointer; color: var(--muted);
   }
-  .pick button.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .pick button.on { background: var(--blue); border-color: var(--blue); color: #000; }
 
   /* ---------- Mobilize ---------- */
   .studio { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
@@ -179,7 +184,7 @@
   .ctl { display: grid; gap: 6px; margin-bottom: 14px; font-size: 13px; font-weight: 600; }
   .ctl .inline { display: flex; gap: 8px; align-items: center; }
   .ctl input[type=range] { width: 100%; accent-color: var(--blue); }
-  .ctl input[type=color] { width: 40px; height: 34px; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: #fff; }
+  .ctl input[type=color] { width: 40px; height: 34px; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: #000; }
   .ctl .check { display: flex; gap: 8px; align-items: center; font-weight: 500; }
   .ctl .check input { accent-color: var(--blue); width: 16px; height: 16px; }
   .divider { height: 1px; background: var(--line); margin: 6px 0 16px; }
@@ -243,15 +248,14 @@
   .bell { padding: 8px 10px; }
   .bell.on { background: var(--blue-100); border-color: var(--blue-200); }
   .today {
-    background: linear-gradient(135deg, var(--blue) 0%, #3b6bff 100%); color: #fff; border-radius: var(--radius);
+    background: #000; color: var(--neon); border: 1px solid var(--blue-200); box-shadow: 0 0 24px rgba(45,226,255,.12); border-radius: var(--radius);
     padding: 20px 22px; margin-bottom: 18px;
   }
   .today-label { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
   .today-text { font-family: "Playfair Display", serif; font-size: 24px; line-height: 1.3; margin: 8px 0 4px; overflow-wrap: anywhere; }
   .today .meta { margin: 0; font-size: 13px; opacity: .8; }
   .today-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-  .today .btn { border-color: rgba(255,255,255,.4); background: rgba(255,255,255,.12); color: #fff; }
-  .today .btn.primary { background: #fff; color: var(--blue); border-color: #fff; }
+
   .opt { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; }
   .opt p { margin: 0; font-size: 13px; color: var(--muted); }
   .opt .inline { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
@@ -266,34 +270,38 @@
   .card .by { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); margin: 0; }
   .card .by img { width: 18px; height: 18px; border-radius: 50%; }
 
-  /* ---------- 3D web ---------- */
-  .web-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .web-legend button {
-    display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--line); background: var(--white);
-    border-radius: 999px; padding: 5px 11px; font-size: 13px; cursor: pointer; color: var(--muted);
-  }
-  .web-legend button .sw { width: 10px; height: 10px; border-radius: 50%; }
-  .web-legend button.on { color: var(--ink); border-color: var(--blue-200); background: var(--blue-50); font-weight: 600; }
-  .web-legend button:not(.on) .sw { opacity: .3; }
-  .web-legend .kinds { display: inline-flex; gap: 10px; align-items: center; font-size: 12px; color: var(--muted); margin-left: auto; }
-  .web-legend .kinds i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
-  .web-wrap { position: relative; height: min(72vh, 680px); min-height: 380px; border-radius: var(--radius); overflow: hidden; background: #0b1430; }
+  /* ---------- Home: the 3D web ---------- */
+  body.home main { max-width: none; padding: 0; }
+  .web-wrap { position: fixed; inset: 0; background: #000; }
   #web3d { position: absolute; inset: 0; }
-  .web-msg { position: absolute; inset: 0; display: grid; place-items: center; color: #c7d5ff; text-align: center; padding: 20px; pointer-events: none; }
+  .web-msg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); text-align: center; padding: 20px; pointer-events: none; font-size: 15px; }
   .web-msg:empty { display: none; }
-  .web-card {
-    position: absolute; left: 12px; right: 12px; bottom: 12px; max-width: 420px; max-height: 48%; overflow: auto;
-    background: rgba(255,255,255,.96); border-radius: 12px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  .quick {
+    position: fixed; left: 50%; bottom: max(7vh, 28px); transform: translateX(-50%);
+    width: min(720px, calc(100vw - 32px)); z-index: 5; text-align: center;
   }
-  .web-card .text { font-family: "Playfair Display", serif; font-size: 19px; line-height: 1.3; margin: 6px 0; overflow-wrap: anywhere; }
+  .quick input {
+    width: 100%; background: rgba(0,0,0,.55); border: 0; border-bottom: 2px solid var(--neon);
+    color: var(--neon); caret-color: var(--neon); text-align: center; padding: 12px 8px;
+    font-size: clamp(20px, 4vw, 32px); font-weight: 500; text-shadow: var(--glow); outline: none;
+    box-shadow: 0 10px 24px -16px rgba(45,226,255,.9);
+  }
+  .quick input::placeholder { color: var(--neon); opacity: .45; text-shadow: none; }
+  .quick p { margin: 10px 0 0; font-size: 12px; color: var(--muted); min-height: 1em; }
+  .web-card {
+    position: fixed; right: 16px; top: 64px; width: min(380px, calc(100vw - 32px)); max-height: 55vh; overflow: auto; z-index: 6;
+    background: rgba(0,0,0,.88); border: 1px solid var(--blue-200); border-radius: 12px; padding: 14px 16px;
+    box-shadow: 0 0 30px rgba(45,226,255,.15);
+  }
+  .web-card .text { font-size: 18px; line-height: 1.35; margin: 4px 0 6px; overflow-wrap: anywhere; text-shadow: var(--glow); }
   .web-card .meta { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
   .web-card .links { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
-  .web-card .links span { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--blue-50); border: 1px solid var(--line); }
-  .web-card .row { display: flex; gap: 6px; align-items: center; }
+  .web-card .links span { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); }
+  .web-card .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   .web-card .row .btn:last-child { margin-left: auto; }
   .web-card ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
-  .web-card li button { border: 0; background: none; padding: 4px 0; text-align: left; cursor: pointer; font-size: 14px; color: var(--blue-d); }
-  .scene-tooltip .wtip { max-width: 260px; font: 13px/1.35 Inter, sans-serif; background: rgba(15,27,61,.92); padding: 6px 9px; border-radius: 8px; white-space: normal; }
+  .web-card li button { border: 0; background: none; padding: 4px 0; text-align: left; cursor: pointer; font-size: 14px; color: var(--neon); }
+  .scene-tooltip .wtip { max-width: 260px; font: 13px/1.35 Inter, sans-serif; color: var(--neon); background: rgba(0,0,0,.9); border: 1px solid var(--line); padding: 6px 9px; border-radius: 8px; white-space: normal; }
 
   /* ---------- Shared-link viewer ---------- */
   body.viewing > header, body.viewing > main, body.viewing > dialog { display: none !important; }
@@ -318,7 +326,7 @@
   /* ---------- Toast ---------- */
   #toast {
     position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
-    background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px;
+    background: #000; color: var(--neon); border: 1px solid var(--blue-200); padding: 10px 16px; border-radius: 10px; font-size: 14px;
     opacity: 0; pointer-events: none; transition: .25s; max-width: calc(100vw - 32px); z-index: 50;
   }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -328,20 +336,14 @@
 
 <header>
   <div class="bar">
-    <div class="brand">
-      <div class="logo">?</div>
-      <div>
-        <h1>Confusion Web</h1>
-        <p>Things that made life confusing, but better</p>
-      </div>
-    </div>
+    <div class="brand" id="brand"><h1>Confusion Web</h1></div>
     <nav>
-      <button data-view="log" class="active">Log</button>
-      <button data-view="web">Web</button>
+      <button data-view="web" class="active">Web</button>
+      <button data-view="log">List</button>
       <button data-view="mobilize">Mobilize</button>
       <button data-view="script">Script</button>
     </nav>
-    <button class="btn account" id="accountBtn">Sign in</button>
+    <button class="btn account" id="accountBtn" hidden>Sign in</button>
     <button class="btn bell" id="textBtn" title="Text groups" aria-label="Text groups">💬</button>
     <button class="btn bell" id="bellBtn" title="Morning notifications" aria-label="Morning notifications">🔔</button>
   </div>
@@ -349,7 +351,7 @@
 
 <main>
   <!-- ===================== LOG ===================== -->
-  <section class="view active" id="view-log">
+  <section class="view" id="view-log">
     <div class="head-row">
       <div class="grow">
         <h2 id="logTitle">Your log</h2>
@@ -367,20 +369,17 @@
     </div>
   </section>
 
-  <!-- ===================== WEB ===================== -->
-  <section class="view" id="view-web">
-    <div class="head-row">
-      <div class="grow">
-        <h2>The confusion web</h2>
-        <p class="sub">Every log, linked by who said it, where, when, why it stuck and the words they share. Drag to spin, pinch or scroll to zoom, tap a dot to read it.</p>
-      </div>
-    </div>
-    <div class="web-legend" id="webLegend"></div>
+  <!-- ===================== WEB (home) ===================== -->
+  <section class="view active" id="view-web">
     <div class="web-wrap">
       <div id="web3d"></div>
       <div class="web-msg" id="webMsg"></div>
-      <div class="web-card" id="webCard" hidden></div>
     </div>
+    <div class="web-card" id="webCard" hidden></div>
+    <form class="quick" id="quickForm" autocomplete="off">
+      <input id="quickText" maxlength="500" placeholder="type something confusing" aria-label="Type something confusing" enterkeyhint="done">
+      <p id="quickHint"></p>
+    </form>
   </section>
 
   <!-- ===================== MOBILIZE ===================== -->
@@ -839,9 +838,10 @@ function keyword(text, R) {
 /* =========================================================
    Navigation
    ========================================================= */
-let view = 'log';
+let view = 'web';
 function show(v) {
   view = v;
+  document.body.classList.toggle('home', v === 'web');
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
   if (v === 'mobilize') openStudio();
@@ -965,6 +965,7 @@ async function saveLog(data, target) {
   if (target) Object.assign(target, data);
   else { fresh = { ...data, id: uid(), created: Date.now() }; entries.push(fresh); }
   persist(); renderList();
+  if (view === 'web' && target) renderWeb();
   return fresh;
 }
 async function removeLog(e) {
@@ -973,6 +974,7 @@ async function removeLog(e) {
     return;
   }
   entries = entries.filter(x => x !== e); persist(); renderList();
+  if (view === 'web') renderWeb();
 }
 
 /* ---------- Export / import ---------- */
@@ -2357,7 +2359,7 @@ function stopShared() {
 }
 function refreshAll() {
   renderList();
-  if (view === 'web') renderWeb();
+  if (view === 'web') { renderWeb(webFocus); webFocus = null; }
   if (view === 'script') renderChecklist();
   if (view === 'mobilize' && !currentEntry()) openStudio();
 }
@@ -2382,6 +2384,7 @@ async function signIn() {
 }
 function renderAccount() {
   const u = cloud.user, btn = $('#accountBtn');
+  btn.hidden = !FIREBASE_CONFIG;
   btn.innerHTML = u ? `${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : '👤'} ${esc((u.displayName || 'You').split(' ')[0])}` : 'Sign in';
   const local = loadEntries();
   const mine = u ? new Set(entries.filter(e => e.authorUid === u.uid && e.localId).map(e => e.localId)) : new Set();
@@ -2416,112 +2419,134 @@ $('#acctBody').onclick = async ev => {
 /* =========================================================
    The confusion web: logs linked by shared dimensions, in 3D
    ========================================================= */
+const THREE_SRC = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';
 const FG_SRC = 'https://cdn.jsdelivr.net/npm/3d-force-graph@1.73.4/dist/3d-force-graph.min.js';
-const KIND_COLOR = { quote: '#6b8fff', situation: '#4fd1c5', sight: '#ffd56b' };
+const NEON = '#2de2ff';
 const normName = s => s.trim().toLowerCase().replace(/^(the|my|a|an|our|her|his)\s+/, '').replace(/\s+/g, ' ');
 function sigWords(s) {
   return [...new Set((s.toLowerCase().match(/[a-z’']+/g) || []).map(w => w.replace(/[’']s?$/, '')).filter(w => w.length > 3 && !STOP.has(w)))];
 }
 const monthLabel = ym => { const d = new Date(ym + '-15T12:00:00'); return isNaN(d) ? ym : d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' }); };
 const DIMS = [
-  { id: 'who', label: 'Same person', icon: '👤', color: '#ff6b8b', values: e => e.who ? [{ key: normName(e.who), label: e.who }] : [] },
-  { id: 'where', label: 'Same place', icon: '📍', color: '#4ade80', values: e => e.where ? [{ key: normName(e.where), label: e.where }] : [] },
-  { id: 'reason', label: 'Why it stuck', icon: '#', color: '#fbbf24', values: e => (e.reasons || []).map(r => ({ key: r, label: r })) },
-  { id: 'word', label: 'Shared words', icon: '🔤', color: '#c084fc', values: e => sigWords(`${e.text} ${e.context || ''}`).map(w => ({ key: w, label: `“${w}”` })) },
-  { id: 'when', label: 'Same month', icon: '🗓', color: '#38bdf8', values: e => e.date ? [{ key: e.date.slice(0, 7), label: monthLabel(e.date.slice(0, 7)) }] : [] },
-  { id: 'kind', label: 'Same kind', icon: '◆', color: '#94a3b8', values: e => [{ key: e.kind, label: { quote: 'Quotes', situation: 'Situations', sight: 'Sights' }[e.kind] || e.kind }] },
-  { id: 'by', label: 'Same contributor', icon: '✋', color: '#f472b6', cloudOnly: true, values: e => e.authorUid ? [{ key: e.authorUid, label: e.authorName || 'Someone' }] : [] },
+  { id: 'word', label: 'Shared word', values: e => sigWords(`${e.text} ${e.context || ''}`).map(w => ({ key: w, label: w })) },
+  { id: 'who', label: 'Same person', values: e => e.who ? [{ key: normName(e.who), label: e.who }] : [] },
+  { id: 'where', label: 'Same place', values: e => e.where ? [{ key: normName(e.where), label: e.where }] : [] },
+  { id: 'reason', label: 'Why it stuck', values: e => (e.reasons || []).map(r => ({ key: r, label: r })) },
+  { id: 'by', label: 'Same contributor', cloudOnly: true, values: e => e.authorUid ? [{ key: e.authorUid, label: e.authorName || 'Someone' }] : [] },
 ];
-const webOn = { who: true, where: true, reason: true, word: true, when: false, kind: false, by: true };
 let Graph = null, webFit = true, webSel = null, webData = { nodes: [], links: [] }, webNeighbors = new Set();
 
 function buildWeb() {
-  const nodes = entries.map(e => ({ id: 'L:' + e.id, type: 'log', e }));
+  const old = new Map(webData.nodes.map(n => [n.id, n]));
+  const keep = n => { const o = old.get(n.id); if (o && o.x !== undefined) Object.assign(n, { x: o.x, y: o.y, z: o.z, vx: 0, vy: 0, vz: 0 }); return n; };
+  const nodes = entries.map(e => keep({ id: 'L:' + e.id, type: 'log', e }));
   const links = [];
   for (const d of DIMS) {
-    if (!webOn[d.id] || (d.cloudOnly && !cloud.on)) continue;
+    if (d.cloudOnly && !cloud.on) continue;
     const groups = new Map();
     for (const e of entries) for (const v of d.values(e)) {
       const k = d.id + ':' + v.key;
       if (!groups.has(k)) groups.set(k, { label: v.label, logs: [] });
-      groups.get(k).logs.push(e);
+      if (!groups.get(k).logs.includes(e)) groups.get(k).logs.push(e);
     }
     for (const [k, g] of groups) {
       if (g.logs.length < 2) continue;
-      nodes.push({ id: 'H:' + k, type: 'hub', dim: d, label: g.label, logs: g.logs });
-      g.logs.forEach(e => links.push({ source: 'H:' + k, target: 'L:' + e.id, dim: d }));
+      nodes.push(keep({ id: 'H:' + k, type: 'hub', dim: d, label: g.label, logs: g.logs }));
+      g.logs.forEach(e => links.push({ source: 'H:' + k, target: 'L:' + e.id }));
     }
   }
   return { nodes, links };
 }
-function renderWebLegend() {
-  $('#webLegend').innerHTML = DIMS.filter(d => !d.cloudOnly || cloud.on).map(d =>
-    `<button class="${webOn[d.id] ? 'on' : ''}" data-dim="${d.id}"><span class="sw" style="background:${d.color}"></span>${esc(d.label)}</button>`).join('')
-    + `<span class="kinds"><span><i style="background:${KIND_COLOR.quote}"></i>Quote</span><span><i style="background:${KIND_COLOR.situation}"></i>Situation</span><span><i style="background:${KIND_COLOR.sight}"></i>Sight</span></span>`;
-}
-$('#webLegend').onclick = ev => {
-  const b = ev.target.closest('[data-dim]'); if (!b) return;
-  webOn[b.dataset.dim] = !webOn[b.dataset.dim];
-  webSel = null; renderWeb();
-};
 const linkEnd = x => typeof x === 'object' ? x.id : x;
 function nodeTip(n) {
-  if (n.type === 'log') return `<div class="wtip"><b>${esc(displayText(n.e))}</b>${metaLine(n.e) ? `<br>${esc(metaLine(n.e))}` : ''}</div>`;
-  return `<div class="wtip">${esc(n.dim.icon)} ${esc(n.label)} · ${n.logs.length} logs</div>`;
+  if (n.type === 'log') return `<div class="wtip">${esc(displayText(n.e))}${metaLine(n.e) ? `<br>${esc(metaLine(n.e))}` : ''}</div>`;
+  return `<div class="wtip">${esc(n.label)} · ${esc(n.dim.label.toLowerCase())} in ${n.logs.length} logs</div>`;
+}
+function wrapWords(text, width, maxLines) {
+  const lines = [];
+  for (const w of text.split(/\s+/).filter(Boolean)) {
+    const last = lines[lines.length - 1];
+    if (last !== undefined && (last + ' ' + w).length <= width) lines[lines.length - 1] = last + ' ' + w;
+    else lines.push(w.length > width ? w.slice(0, width - 1) + '…' : w);
+  }
+  if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, '') + '…'; }
+  return lines;
+}
+// A glowing neon word, drawn on a canvas and floated in 3D as a sprite.
+function neonLabel(n) {
+  const log = n.type === 'log';
+  const lines = log ? wrapWords(displayText(n.e), 26, 3) : [n.label];
+  const px = 64, lh = px * 1.2, pad = px * 0.6;
+  const c = document.createElement('canvas'), ctx = c.getContext('2d');
+  const font = `${log ? 600 : 700} ${px}px Inter, system-ui, sans-serif`;
+  ctx.font = font;
+  c.width = Math.ceil(Math.max(...lines.map(l => ctx.measureText(l).width)) + pad * 2);
+  c.height = Math.ceil(lines.length * lh + pad * 2);
+  ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.shadowColor = NEON;
+  for (const [blur, fill] of [[px * 0.5, NEON], [px * 0.18, log ? '#d9fbff' : NEON]]) {
+    ctx.shadowBlur = blur; ctx.fillStyle = fill;
+    lines.forEach((l, i) => ctx.fillText(l, c.width / 2, pad + lh * (i + 0.5)));
+  }
+  const tex = new THREE.CanvasTexture(c);
+  if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearFilter;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  const h = (log ? 6 : 4.2 + Math.min(n.logs.length, 6) * 0.5) * (c.height / (lh + pad * 2));
+  sprite.scale.set(h * c.width / c.height, h, 1);
+  n.__sprite = sprite;
+  return sprite;
 }
 function webSize() {
-  const el = $('#web3d');
-  if (Graph) Graph.width(el.clientWidth).height(el.clientHeight);
+  if (Graph) Graph.width(innerWidth).height(innerHeight);
 }
 addEventListener('resize', () => { if (view === 'web') webSize(); });
 
-async function renderWeb() {
-  renderWebLegend();
-  if (entries.length < 2) {
-    $('#webMsg').textContent = 'Log at least two moments to start weaving the web.';
-    if (Graph) Graph.graphData({ nodes: [], links: [] });
+async function renderWeb(focusId) {
+  if (!entries.length) {
+    $('#webMsg').textContent = 'Nothing here yet. Type something confusing below and it becomes the first word of the web.';
+    if (Graph) Graph.graphData(webData = { nodes: [], links: [] });
     $('#webCard').hidden = true;
     return;
   }
   $('#webMsg').textContent = Graph ? '' : 'Weaving the web…';
-  try { await loadScript(FG_SRC); }
-  catch { $('#webMsg').textContent = 'Couldn’t load the 3D web. Are you online?'; return; }
+  try { await loadScript(THREE_SRC); await loadScript(FG_SRC); }
+  catch { $('#webMsg').textContent = 'Couldn’t load the web. Are you online?'; return; }
   const el = $('#web3d');
   if (!Graph) {
     Graph = ForceGraph3D({ controlType: 'orbit' })(el)
-      .backgroundColor('#0b1430')
+      .backgroundColor('#000000')
       .showNavInfo(false)
       .nodeLabel(nodeTip)
-      .nodeVal(n => n.type === 'log' ? 7 : 1.2 + n.logs.length * 0.6)
-      .nodeColor(n => {
-        const base = n.type === 'log' ? KIND_COLOR[n.e.kind] || '#6b8fff' : n.dim.color;
-        return !webSel || webNeighbors.has(n.id) ? base : '#25345e';
-      })
-      .nodeOpacity(0.95)
-      .nodeResolution(14)
-      .linkColor(l => !webSel || (webNeighbors.has(linkEnd(l.source)) && webNeighbors.has(linkEnd(l.target))) ? l.dim.color : '#1c2a4d')
-      .linkOpacity(0.55)
-      .linkWidth(l => webSel && webNeighbors.has(linkEnd(l.source)) && webNeighbors.has(linkEnd(l.target)) ? 1.6 : 0.6)
+      .nodeThreeObject(neonLabel)
+      .nodeVal(n => n.type === 'log' ? 6 : 3)
+      .linkColor(() => NEON)
+      .linkOpacity(0.22)
+      .linkWidth(l => webSel && webNeighbors.has(linkEnd(l.source)) && webNeighbors.has(linkEnd(l.target)) ? 1.2 : 0)
       .linkDirectionalParticles(l => webSel && webNeighbors.has(linkEnd(l.source)) && webNeighbors.has(linkEnd(l.target)) ? 3 : 0)
-      .linkDirectionalParticleWidth(1.8)
-      .nodeRelSize(5)
+      .linkDirectionalParticleWidth(1.6)
+      .linkDirectionalParticleColor(() => NEON)
       .cooldownTicks(150)
-      .onEngineStop(() => { if (webFit) { webFit = false; Graph.zoomToFit(900, 40); } })
+      .onEngineStop(() => { if (webFit) { webFit = false; Graph.zoomToFit(900, 60); } })
       .onNodeClick(n => selectWebNode(n, true))
       .onBackgroundClick(() => selectWebNode(null));
-    Graph.d3Force('charge').strength(-90);
-    Graph.d3Force('link').distance(38);
+    Graph.d3Force('charge').strength(-140);
+    Graph.d3Force('link').distance(45);
     const c = Graph.controls();
-    c.autoRotate = true; c.autoRotateSpeed = 0.6;
+    c.autoRotate = true; c.autoRotateSpeed = 0.5;
     el.addEventListener('pointerdown', () => { c.autoRotate = false; });
   }
   webSize();
   Graph.resumeAnimation();
   webData = buildWeb();
-  webFit = true;
+  webFit = !focusId;
   Graph.graphData(webData);
-  setTimeout(() => { if (webFit && view === 'web') { webFit = false; Graph.zoomToFit(900, 40); } }, 1800);
   $('#webMsg').textContent = '';
+  if (focusId) {
+    setTimeout(() => { const n = webData.nodes.find(x => x.id === 'L:' + focusId); if (n && view === 'web') selectWebNode(n, true); }, 900);
+    return;
+  }
+  setTimeout(() => { if (webFit && view === 'web') { webFit = false; Graph.zoomToFit(900, 60); } }, 1800);
   if (webSel) {
     const again = webData.nodes.find(n => n.id === webSel.id);
     again ? selectWebNode(again, false) : selectWebNode(null);
@@ -2529,7 +2554,8 @@ async function renderWeb() {
 }
 function refreshWebStyle() {
   if (!Graph) return;
-  ['nodeColor', 'linkColor', 'linkWidth', 'linkDirectionalParticles'].forEach(k => Graph[k](Graph[k]()));
+  for (const n of webData.nodes) if (n.__sprite) n.__sprite.material.opacity = !webSel || webNeighbors.has(n.id) ? 1 : 0.12;
+  ['linkWidth', 'linkDirectionalParticles'].forEach(k => Graph[k](Graph[k]()));
 }
 function selectWebNode(n, fly) {
   webSel = n;
@@ -2542,14 +2568,14 @@ function selectWebNode(n, fly) {
       if (t === n.id) webNeighbors.add(s);
     }
     if (n.type === 'log') {
-      // also light up the other logs reachable through this log's hubs
+      // also light up the other logs reachable through this log's words
       for (const l of webData.links) {
         const s = linkEnd(l.source), t = linkEnd(l.target);
         if (webNeighbors.has(s) && s.startsWith('H:')) webNeighbors.add(t);
       }
     }
     if (fly && n.x !== undefined) {
-      const dist = n.type === 'log' ? 110 : 160, r = 1 + dist / (Math.hypot(n.x, n.y, n.z) || 1);
+      const dist = n.type === 'log' ? 120 : 170, r = 1 + dist / (Math.hypot(n.x, n.y, n.z) || 1);
       Graph.cameraPosition({ x: n.x * r, y: n.y * r, z: n.z * r }, n, 1100);
       Graph.controls().autoRotate = false;
     }
@@ -2565,20 +2591,21 @@ function renderWebCard() {
     const e = n.e;
     const hubs = webData.links.filter(l => linkEnd(l.target) === n.id).map(l => webData.nodes.find(x => x.id === linkEnd(l.source))).filter(Boolean);
     card.innerHTML = `
-      <span class="kind">${esc(e.kind)}</span>
       <p class="text">${esc(displayText(e))}</p>
       ${metaLine(e) ? `<p class="meta">${esc(metaLine(e))}</p>` : ''}
       ${cloud.on && e.authorName ? `<p class="meta">Added by ${esc(e.authorUid === cloud.user?.uid ? 'you' : e.authorName)}</p>` : ''}
-      ${hubs.length ? `<div class="mood-note">Linked by</div><div class="links">${hubs.map(h => `<span style="border-color:${h.dim.color}">${esc(h.dim.icon)} ${esc(h.label)}</span>`).join('')}</div>` : '<p class="mood-note">Not linked to anything yet. A floating mystery.</p>'}
+      ${hubs.length ? `<div class="links">${hubs.map(h => `<span title="${esc(h.dim.label)}">${esc(h.label)}</span>`).join('')}</div>` : '<p class="meta">Not linked to anything yet. A floating mystery.</p>'}
       <div class="row">
         <button class="btn primary" data-wact="mob" data-id="${e.id}">Mobilize</button>
         <button class="btn ghost" data-wact="text" data-id="${e.id}">Text</button>
+        ${canEdit(e) ? `<button class="btn ghost" data-wact="edit" data-id="${e.id}">Details</button>
+        <button class="btn ghost" data-wact="del" data-id="${e.id}">Delete</button>` : ''}
         <button class="btn ghost" data-wact="close" aria-label="Close">✕</button>
       </div>`;
   } else {
     card.innerHTML = `
-      <div class="row"><strong style="color:${n.dim.color}; filter:brightness(.8)">${esc(n.dim.icon)} ${esc(n.label)}</strong><button class="btn ghost" data-wact="close" aria-label="Close">✕</button></div>
-      <div class="mood-note">${esc(n.dim.label)} · ${n.logs.length} logs</div>
+      <div class="row"><strong class="text" style="margin:0">${esc(n.label)}</strong><button class="btn ghost" data-wact="close" aria-label="Close">✕</button></div>
+      <p class="meta">${esc(n.dim.label)} in ${n.logs.length} logs</p>
       <ul>${n.logs.map(e => `<li><button data-wact="go" data-id="${e.id}">${esc(displayText(e).slice(0, 90))}${displayText(e).length > 90 ? '…' : ''}</button></li>`).join('')}</ul>`;
   }
 }
@@ -2588,8 +2615,26 @@ $('#webCard').onclick = ev => {
   if (b.dataset.wact === 'close') selectWebNode(null);
   if (b.dataset.wact === 'mob' && e) { studio.entryId = e.id; show('mobilize'); }
   if (b.dataset.wact === 'text' && e) openSend(e);
+  if (b.dataset.wact === 'edit' && e) openDialog(e);
+  if (b.dataset.wact === 'del' && e && confirm('Delete this log?')) { selectWebNode(null); removeLog(e); }
   if (b.dataset.wact === 'go' && e) { const n = webData.nodes.find(x => x.id === 'L:' + e.id); if (n) selectWebNode(n, true); }
 };
+
+/* ---------- Home: type something confusing ---------- */
+$('#quickForm').onsubmit = ev => {
+  ev.preventDefault();
+  const text = $('#quickText').value.trim();
+  if (!text) return;
+  const data = { kind: /^["“]/.test(text) ? 'quote' : 'situation', text, who: '', where: '', date: today(), context: '', wonder: '', reasons: [] };
+  $('#quickText').value = '';
+  saveLog(data, null).then(fresh => {
+    $('#quickHint').textContent = 'Added to the web.';
+    setTimeout(() => { $('#quickHint').textContent = ''; }, 2500);
+    if (fresh) { if (!cloud.on) renderWeb(fresh.id); else webFocus = fresh.id; afterNewLog(fresh); }
+  }).catch(err => toast('Couldn’t save that: ' + (err.message || err)));
+};
+let webFocus = null;
+$('#brand').onclick = () => show('web');
 
 /* ---------- Viewer: a shared link (#v=…) shows just the animated piece ---------- */
 function viewedCfg() {
@@ -2620,10 +2665,14 @@ const VIEWED = viewedCfg();
 if (VIEWED) startViewer(VIEWED);
 else {
   renderList();
+  show('web');
   checkMorning();
   $('#bellBtn').classList.toggle('on', morning.on);
   initCloud();
-  document.fonts.ready.then(() => { if (view === 'mobilize') refreshStudio(); });
+  document.fonts.ready.then(() => {
+    if (view === 'mobilize') refreshStudio();
+    if (Graph) Graph.nodeThreeObject(neonLabel);
+  });
 }
 </script>
 </body>
