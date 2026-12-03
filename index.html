@@ -286,7 +286,7 @@
   .quick input {
     flex: 1; min-width: 0; background: transparent; border: 0; outline: none;
     color: #e6fdff; caret-color: var(--neon); padding: 10px 0;
-    font-size: clamp(18px, 3vw, 24px); font-weight: 500;
+    font-size: clamp(16px, 2.6vw, 22px); font-weight: 500; text-overflow: ellipsis;
   }
   .quick input::placeholder { color: var(--neon); opacity: .85; }
   .quick-go {
@@ -383,7 +383,7 @@
     </div>
     <div class="web-card" id="webCard" hidden></div>
     <form class="quick" id="quickForm" autocomplete="off">
-      <input id="quickText" maxlength="500" placeholder="type something confusing" aria-label="Type something confusing" enterkeyhint="done">
+      <input id="quickText" maxlength="500" placeholder="Type something confusing or fun that happened today" aria-label="Type something confusing or fun that happened today" enterkeyhint="done">
       <button class="quick-go" aria-label="Add to the web">Add ↵</button>
     </form>
   </section>
@@ -392,7 +392,7 @@
   <section class="view" id="view-mobilize">
     <div class="head-row">
       <div class="grow">
-        <h2>Mobilize your misunderstanding</h2>
+        <h2>Mobilize it</h2>
         <p class="sub">Turn a log into something you can send: an animated GIF, a sticker, a poster or a song.</p>
       </div>
       <select class="search" id="entrySelect" style="width:280px"></select>
@@ -592,7 +592,7 @@
     <div class="head-row">
       <div class="grow">
         <h2>Create a script</h2>
-        <p class="sub">Collect your confusing moments into a short script of misunderstandings.</p>
+        <p class="sub">Collect your confusing moments into a short script.</p>
       </div>
     </div>
     <div class="script-grid">
@@ -1956,7 +1956,7 @@ $('#shareBtn').onclick = () => withBusy(async () => {
   const file = new File([blob], fileName(), { type: blob.type });
   const text = studio.make === 'song' ? songLyrics(currentSong()) : `${displayText(e)}${metaLine(e) ? '\n' + metaLine(e) : ''}\n\nLife: confusing, but better.`;
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], text, title: 'A misunderstanding, mobilized' }); } catch {}
+    try { await navigator.share({ files: [file], text, title: 'From the Confusion Web' }); } catch {}
   } else {
     download(file, file.name);
     try { await navigator.clipboard.writeText(text); } catch {}
@@ -2104,7 +2104,7 @@ $('#noneBtn').onclick = () => { scriptSel = new Set(); renderChecklist(); };
 
 const GENRES = {
   comedy: {
-    titles: ['THE {K} INCIDENT', 'NOBODY ASKED ABOUT THE {K}', 'A BRIEF HISTORY OF {K}', '{K}: A MISUNDERSTANDING'],
+    titles: ['THE {K} INCIDENT', 'NOBODY ASKED ABOUT THE {K}', 'A BRIEF HISTORY OF {K}', '{K}: AN EXPLANATION NOBODY ASKED FOR'],
     open: ['A perfectly ordinary moment, about to be ruined by language.', 'Everything is normal. This will not last.', 'The air is thick with things nobody will explain.'],
     paren: ['(completely serious)', '(as if it’s obvious)', '(mid-sandwich)', '(with unearned confidence)', '(to no one)'],
     react: ['Sorry, did you say “{k}”?', 'I’m going to need you to define “{k}.”', 'Is “{k}” a metaphor, or…?', 'That explains nothing. I love it.', 'Okay but which {k}?'],
@@ -2176,7 +2176,7 @@ function writeScript(list, genre, seed) {
 
   const allText = list.map(e => e.text).join(' ');
   const title = fill(pick(G.titles), keyword(allText, R)).toUpperCase();
-  out.push(center(title), '', center('a short script of misunderstandings'), '', '', 'FADE IN:', '');
+  out.push(center(title), '', center('a short script of confusing moments'), '', '', 'FADE IN:', '');
 
   list.forEach((e, i) => {
     const where = (e.where || pick(['SOMEWHERE NEARBY', 'A HALLWAY', 'THE KITCHEN', 'A WAITING ROOM'])).toUpperCase();
@@ -2224,9 +2224,9 @@ function runScript() {
 $('#writeBtn').onclick = () => { scriptSeed = Math.floor(Math.random() * 1e6); runScript(); };
 $('#rewriteBtn').onclick = () => { scriptSeed = Math.floor(Math.random() * 1e6); runScript(); };
 $('#copyScriptBtn').onclick = async () => { try { await navigator.clipboard.writeText(lastScript); toast('Script copied'); } catch { toast('Copy blocked. Try Save.'); } };
-$('#saveScriptBtn').onclick = () => download(new Blob([lastScript], { type: 'text/plain' }), 'misunderstandings-script.txt');
+$('#saveScriptBtn').onclick = () => download(new Blob([lastScript], { type: 'text/plain' }), 'confusion-script.txt');
 $('#shareScriptBtn').onclick = async () => {
-  if (navigator.share) { try { await navigator.share({ title: 'A script of misunderstandings', text: lastScript }); } catch {} }
+  if (navigator.share) { try { await navigator.share({ title: 'A script from the Confusion Web', text: lastScript }); } catch {} }
   else { try { await navigator.clipboard.writeText(lastScript); toast('Sharing isn’t available here, so the script is copied instead.'); } catch {} }
 };
 
@@ -2253,14 +2253,7 @@ function shortcutHref(body) {
   return `shortcuts://run-shortcut?name=${encodeURIComponent(tcfg.auto.shortcut || 'Confusion')}&input=text&text=${encodeURIComponent(body)}`;
 }
 function msgFor(e) {
-  return [
-    'Something confusing just happened 🤔', '',
-    displayText(e),
-    metaLine(e),
-    e.context,
-    e.wonder && '? ' + e.wonder,
-    '', '(logged in Confusion)',
-  ].filter(x => x != null && x !== false).join('\n').replace(/\n{3,}/g, '\n\n');
+  return `${displayText(e)}\n\nAdd to the Confusion Web: ${SITE}`;
 }
 const matchesFilter = e => !tcfg.only.length || (e.reasons || []).some(r => tcfg.only.includes(r));
 
@@ -2557,7 +2550,7 @@ addEventListener('resize', () => { if (view === 'web') webSize(); });
 
 async function renderWeb(focusId) {
   if (!entries.length) {
-    $('#webMsg').textContent = 'Nothing here yet. Type something confusing below to start the web.';
+    $('#webMsg').textContent = 'Nothing here yet. Type something confusing or fun below to start the web.';
     if (Graph) Graph.graphData(webData = { nodes: [], links: [] });
     $('#webCard').hidden = true;
     return;
