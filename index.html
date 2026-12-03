@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:title" content="Something confusing happened 🤔">
+<meta property="og:description" content="Tap to see it, animated. Made with Confusion.">
+<meta name="description" content="Log the confusing moments, then turn them into something you can send.">
 <title>Confusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -254,6 +257,15 @@
   .opt .inline { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   @keyframes flash { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 4px var(--blue-200); } }
   .card.flash { animation: flash 1.6s ease 2; }
+
+  /* ---------- Shared-link viewer ---------- */
+  body.viewing > header, body.viewing > main, body.viewing > dialog { display: none !important; }
+  #viewer { min-height: 100vh; display: grid; place-items: center; align-content: center; gap: 18px; padding: 16px; }
+  #viewStage canvas { display: block; border-radius: 12px; box-shadow: 0 10px 40px rgba(15,27,61,.18); }
+  .view-foot {
+    font-size: 13px; font-weight: 600; color: var(--blue); background: rgba(255,255,255,.9);
+    padding: 8px 14px; border-radius: 999px; text-decoration: none; box-shadow: 0 1px 3px rgba(15,27,61,.12);
+  }
 
   /* ---------- Text groups ---------- */
   .group-row { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
@@ -514,6 +526,10 @@
         <div class="ctl" data-for="text" id="linkRow">
           Button link <span class="mood-note">Optional. Opens when the button is clicked.</span>
           <input type="text" id="linkIn" placeholder="https://…">
+        </div>
+        <div class="ctl" data-for="text">
+          <span class="mood-note">Share sends a link that opens your animated text in any phone’s browser. Want it on your own website instead?</span>
+          <div><button class="btn ghost" id="embedBtn" style="padding-left:0">Copy embed code</button></div>
         </div>
 
         <div class="divider"></div>
@@ -1135,7 +1151,7 @@ function lcSketch(p, cfg, env) {
     cv.addEventListener('pointerdown', () => {
       over = true;
       if (cfg.interact === 'scatter') chars.forEach(c => { const a = Math.random() * TAU, s = 25 + Math.random() * 35; c.vx += Math.cos(a) * s; c.vy += Math.sin(a) * s; });
-      if (cfg.layout === 'button' && cfg.link && !env.preview) window.open(cfg.link, '_blank', 'noopener');
+      if (cfg.layout === 'button' && /^https?:\/\//i.test(cfg.link || '') && !env.preview) window.open(cfg.link, '_blank', 'noopener');
     });
     ready = true; relayout(); t0 = p.millis();
     if (document.fonts) document.fonts.load(fontStr(40)).then(relayout, () => {});
@@ -1153,7 +1169,7 @@ function lcSketch(p, cfg, env) {
    Mobilize studio
    ========================================================= */
 const MAKES = {
-  text:    { save: 'Save .html', copy: 'Copy embed', hint: 'Live preview: move your mouse over it, or click it.' },
+  text:    { save: 'Save .html', copy: 'Copy link', hint: 'Live preview: move your mouse over it, or click it.' },
   gif:     { save: 'Save .gif', copy: 'Copy still', hint: 'This loop is what your GIF will look like.' },
   sticker: { save: 'Save .png', copy: 'Copy', hint: 'The checks show the see-through background. They aren’t in the file.' },
   poster:  { save: 'Save .png', copy: 'Copy', hint: '' },
@@ -1847,14 +1863,36 @@ $('#saveBtn').onclick = () => withBusy(async () => {
 $('#copyBtn').onclick = () => withBusy(async () => {
   const m = studio.make;
   try {
-    if (m === 'text') { await navigator.clipboard.writeText(embedCode()); toast(`Embed code copied. Paste it into any web page to add your ${studio.layout}.`); return; }
+    if (m === 'text') { await navigator.clipboard.writeText(shareLink()); toast('Link copied. Paste it into a text and it opens on any phone.'); return; }
     if (m === 'song') { await navigator.clipboard.writeText(songLyrics(currentSong())); toast('Lyrics copied'); return; }
     const png = m === 'gif' ? makeTextPng() : makeBlob();
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
     toast(m === 'gif' ? 'Copied a still. Clipboards can’t hold GIFs, so use Save for the animation.' : 'Copied');
   } catch { toast('This browser blocked copying. Try Save instead.'); }
 });
+/* ---------- Shareable links: the animated text travels inside the URL ---------- */
+const SITE = /^https?:/.test(location.protocol) ? location.origin + location.pathname : 'https://jenniferlong568.github.io/confusion/';
+const b64e = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+function shareLink() {
+  const { img, dim, ...cfg } = sketchCfg();
+  return `${SITE}#v=${b64e(JSON.stringify(cfg))}`;
+}
+$('#embedBtn').onclick = async () => {
+  try { await navigator.clipboard.writeText(embedCode()); toast(`Embed code copied. Paste it into any web page to add your ${studio.layout}.`); }
+  catch { toast('This browser blocked copying. Try Save .html instead.'); }
+};
+function shareLinkNow() {
+  const url = shareLink(), e = currentEntry();
+  const text = `Something confusing happened 🤔 ${displayText(e)}`;
+  if (navigator.share) return navigator.share({ title: 'Confusion', text, url }).catch(() => {});
+  return navigator.clipboard.writeText(`${text}\n${url}`)
+    .then(() => toast('Link copied. Paste it into a text and it opens on any phone.'))
+    .catch(() => toast('Couldn’t copy the link. Try Copy link.'));
+}
+
 $('#shareBtn').onclick = () => withBusy(async () => {
+  if (studio.make === 'text') { await shareLinkNow(); return; }
   const e = currentEntry(), blob = await makeBlob();
   const file = new File([blob], fileName(), { type: blob.type });
   const text = studio.make === 'song' ? songLyrics(currentSong()) : `${displayText(e)}${metaLine(e) ? '\n' + metaLine(e) : ''}\n\nLife: confusing, but better.`;
@@ -2256,11 +2294,39 @@ $('#tdlg').addEventListener('close', () => {
   saveText();
 });
 
+/* ---------- Viewer: a shared link (#v=…) shows just the animated piece ---------- */
+function viewedCfg() {
+  const m = location.hash.match(/^#v=([A-Za-z0-9_-]+)$/);
+  if (!m) return null;
+  try {
+    const c = JSON.parse(b64d(m[1]));
+    if (!c || typeof c.text !== 'string') return null;
+    if (!/^https?:\/\//i.test(c.link || '')) c.link = '';
+    return c;
+  } catch { return null; }
+}
+async function startViewer(cfg) {
+  document.body.classList.add('viewing');
+  document.body.style.background = cfg.layout === 'button' ? '#f3f6ff' : cfg.bg;
+  const wrap = document.createElement('div');
+  wrap.id = 'viewer';
+  wrap.innerHTML = `<div id="viewStage"></div><a class="view-foot" href="${esc(SITE)}">Made with Confusion · make your own</a>`;
+  document.body.appendChild(wrap);
+  try { await document.fonts.load(`${cfg.italic ? 'italic ' : ''}${cfg.weight} 40px "${cfg.font}"`); } catch {}
+  if (!window.p5) { $('#viewStage').textContent = cfg.text; return; }
+  const w = () => cfg.layout === 'button' ? Math.min(innerWidth - 32, 480) : Math.min(innerWidth - 32, innerHeight - 90, 900);
+  new p5(p => lcSketch(p, cfg, { width: w }), $('#viewStage'));
+}
+
 /* ---------- Boot ---------- */
-renderList();
-checkMorning();
-$('#bellBtn').classList.toggle('on', morning.on);
-document.fonts.ready.then(() => { if (view === 'mobilize') refreshStudio(); });
+const VIEWED = viewedCfg();
+if (VIEWED) startViewer(VIEWED);
+else {
+  renderList();
+  checkMorning();
+  $('#bellBtn').classList.toggle('on', morning.on);
+  document.fonts.ready.then(() => { if (view === 'mobilize') refreshStudio(); });
+}
 </script>
 </body>
 </html>
