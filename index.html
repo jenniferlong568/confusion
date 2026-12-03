@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta property="og:title" content="Something confusing happened 🤔">
-<meta property="og:description" content="Tap to see it, animated. Made with Confusion.">
+<meta property="og:description" content="Made with Confusion Web.">
 <meta name="description" content="Log the confusing moments, then turn them into something you can send.">
-<title>Confusion</title>
+<title>Confusion Web</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,500&family=Space+Mono:wght@400;700&family=Caveat:wght@600&family=Bebas+Neue&family=Fraunces:wght@600&family=Archivo+Black&family=Lora:ital,wght@0,400;0,700;1,400&family=Pacifico&family=Permanent+Marker&family=Abril+Fatface&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
@@ -258,6 +258,43 @@
   @keyframes flash { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 4px var(--blue-200); } }
   .card.flash { animation: flash 1.6s ease 2; }
 
+  /* ---------- Account ---------- */
+  .account { gap: 8px; padding: 6px 12px 6px 8px; }
+  .account img, .acct-me img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+  .acct-me { display: flex; gap: 12px; align-items: center; }
+  .acct-me img { width: 44px; height: 44px; }
+  .card .by { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); margin: 0; }
+  .card .by img { width: 18px; height: 18px; border-radius: 50%; }
+
+  /* ---------- 3D web ---------- */
+  .web-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .web-legend button {
+    display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--line); background: var(--white);
+    border-radius: 999px; padding: 5px 11px; font-size: 13px; cursor: pointer; color: var(--muted);
+  }
+  .web-legend button .sw { width: 10px; height: 10px; border-radius: 50%; }
+  .web-legend button.on { color: var(--ink); border-color: var(--blue-200); background: var(--blue-50); font-weight: 600; }
+  .web-legend button:not(.on) .sw { opacity: .3; }
+  .web-legend .kinds { display: inline-flex; gap: 10px; align-items: center; font-size: 12px; color: var(--muted); margin-left: auto; }
+  .web-legend .kinds i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  .web-wrap { position: relative; height: min(72vh, 680px); min-height: 380px; border-radius: var(--radius); overflow: hidden; background: #0b1430; }
+  #web3d { position: absolute; inset: 0; }
+  .web-msg { position: absolute; inset: 0; display: grid; place-items: center; color: #c7d5ff; text-align: center; padding: 20px; pointer-events: none; }
+  .web-msg:empty { display: none; }
+  .web-card {
+    position: absolute; left: 12px; right: 12px; bottom: 12px; max-width: 420px; max-height: 48%; overflow: auto;
+    background: rgba(255,255,255,.96); border-radius: 12px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  }
+  .web-card .text { font-family: "Playfair Display", serif; font-size: 19px; line-height: 1.3; margin: 6px 0; overflow-wrap: anywhere; }
+  .web-card .meta { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+  .web-card .links { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
+  .web-card .links span { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--blue-50); border: 1px solid var(--line); }
+  .web-card .row { display: flex; gap: 6px; align-items: center; }
+  .web-card .row .btn:last-child { margin-left: auto; }
+  .web-card ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+  .web-card li button { border: 0; background: none; padding: 4px 0; text-align: left; cursor: pointer; font-size: 14px; color: var(--blue-d); }
+  .scene-tooltip .wtip { max-width: 260px; font: 13px/1.35 Inter, sans-serif; background: rgba(15,27,61,.92); padding: 6px 9px; border-radius: 8px; white-space: normal; }
+
   /* ---------- Shared-link viewer ---------- */
   body.viewing > header, body.viewing > main, body.viewing > dialog { display: none !important; }
   #viewer { min-height: 100vh; display: grid; place-items: center; align-content: center; gap: 18px; padding: 16px; }
@@ -294,15 +331,17 @@
     <div class="brand">
       <div class="logo">?</div>
       <div>
-        <h1>Confusion</h1>
+        <h1>Confusion Web</h1>
         <p>Things that made life confusing, but better</p>
       </div>
     </div>
     <nav>
       <button data-view="log" class="active">Log</button>
+      <button data-view="web">Web</button>
       <button data-view="mobilize">Mobilize</button>
       <button data-view="script">Script</button>
     </nav>
+    <button class="btn account" id="accountBtn">Sign in</button>
     <button class="btn bell" id="textBtn" title="Text groups" aria-label="Text groups">💬</button>
     <button class="btn bell" id="bellBtn" title="Morning notifications" aria-label="Morning notifications">🔔</button>
   </div>
@@ -313,8 +352,8 @@
   <section class="view active" id="view-log">
     <div class="head-row">
       <div class="grow">
-        <h2>Your log</h2>
-        <p class="sub">Quotes, situations and sights you can’t stop thinking about.</p>
+        <h2 id="logTitle">Your log</h2>
+        <p class="sub" id="logSub">Quotes, situations and sights you can’t stop thinking about.</p>
       </div>
       <input class="search" id="search" type="search" placeholder="Search the log…">
       <button class="btn primary" id="newBtn">+ New log</button>
@@ -325,6 +364,22 @@
       <button class="btn ghost" id="exportBtn">Export log</button>
       <button class="btn ghost" id="importBtn">Import log</button>
       <input type="file" id="importFile" accept="application/json" hidden>
+    </div>
+  </section>
+
+  <!-- ===================== WEB ===================== -->
+  <section class="view" id="view-web">
+    <div class="head-row">
+      <div class="grow">
+        <h2>The confusion web</h2>
+        <p class="sub">Every log, linked by who said it, where, when, why it stuck and the words they share. Drag to spin, pinch or scroll to zoom, tap a dot to read it.</p>
+      </div>
+    </div>
+    <div class="web-legend" id="webLegend"></div>
+    <div class="web-wrap">
+      <div id="web3d"></div>
+      <div class="web-msg" id="webMsg"></div>
+      <div class="web-card" id="webCard" hidden></div>
     </div>
   </section>
 
@@ -604,6 +659,15 @@
   </form>
 </dialog>
 
+<!-- ===================== ACCOUNT DIALOG ===================== -->
+<dialog id="adlg">
+  <form method="dialog">
+    <div class="dlg-head"><h3>Confusion Web</h3><button class="btn ghost" value="cancel">✕</button></div>
+    <div class="dlg-body" id="acctBody"></div>
+    <div class="dlg-foot"><button class="btn primary" value="done">Done</button></div>
+  </form>
+</dialog>
+
 <!-- ===================== TEXT GROUPS DIALOG ===================== -->
 <dialog id="tdlg">
   <form method="dialog">
@@ -722,7 +786,10 @@ function loadEntries() {
   return SAMPLES.map(s => ({ ...s, id: uid(), created: Date.now() }));
 }
 let entries = loadEntries();
+// Shared web state. When signed in, `entries` holds everyone's logs from Firestore instead of this device's.
+const cloud = { ready: false, on: false, user: null, db: null, unsub: null };
 function persist() {
+  if (cloud.on) return;
   try { localStorage.setItem(KEY, JSON.stringify(entries)); } catch (e) { toast('Couldn’t save to this browser.'); }
 }
 persist();
@@ -780,6 +847,7 @@ function show(v) {
   if (v === 'mobilize') openStudio();
   else stopAnim();
   if (v === 'script') renderChecklist();
+  if (v === 'web') renderWeb(); else if (Graph) Graph.pauseAnimation();
   window.scrollTo({ top: 0 });
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.view));
@@ -787,8 +855,17 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.da
 /* =========================================================
    Log view
    ========================================================= */
+const canEdit = e => !cloud.on || e.authorUid === cloud.user?.uid;
 function renderList() {
   renderToday();
+  if (cloud.on) {
+    const people = new Set(entries.map(e => e.authorUid)).size;
+    $('#logTitle').textContent = 'The shared web';
+    $('#logSub').textContent = `Everyone’s confusing moments: ${entries.length} log${entries.length === 1 ? '' : 's'} from ${people} ${people === 1 ? 'person' : 'people'}.`;
+  } else {
+    $('#logTitle').textContent = 'Your log';
+    $('#logSub').textContent = 'Quotes, situations and sights you can’t stop thinking about.';
+  }
   const q = $('#search').value.trim().toLowerCase();
   const items = entries
     .filter(e => !q || [e.text, e.who, e.where, e.context, e.wonder, ...(e.reasons || [])].join(' ').toLowerCase().includes(q))
@@ -810,11 +887,12 @@ function renderList() {
       ${e.context ? `<p class="ctx">${esc(e.context)}</p>` : ''}
       ${e.wonder ? `<p class="wonder">? ${esc(e.wonder)}</p>` : ''}
       ${(e.reasons || []).length ? `<div class="chips">${e.reasons.map(r => `<span class="chip">${esc(r)}</span>`).join('')}</div>` : ''}
+      ${cloud.on && e.authorName ? `<p class="by">${e.authorPhoto ? `<img src="${esc(e.authorPhoto)}" alt="" referrerpolicy="no-referrer">` : '✋'} Added by ${esc(e.authorUid === cloud.user?.uid ? 'you' : e.authorName)}</p>` : ''}
       <div class="actions">
         <button class="btn primary" data-act="mob" data-id="${e.id}">Mobilize</button>
         <button class="btn ghost" data-act="text" data-id="${e.id}">Text</button>
-        <button class="btn ghost" data-act="edit" data-id="${e.id}">Edit</button>
-        <button class="btn ghost" data-act="del" data-id="${e.id}">Delete</button>
+        ${canEdit(e) ? `<button class="btn ghost" data-act="edit" data-id="${e.id}">Edit</button>
+        <button class="btn ghost" data-act="del" data-id="${e.id}">Delete</button>` : ''}
       </div>
     </article>`).join('');
 }
@@ -823,7 +901,7 @@ $('#list').onclick = ev => {
   const e = entries.find(x => x.id === b.dataset.id); if (!e) return;
   if (b.dataset.act === 'edit') openDialog(e);
   if (b.dataset.act === 'text') openSend(e);
-  if (b.dataset.act === 'del' && confirm('Delete this log?')) { entries = entries.filter(x => x !== e); persist(); renderList(); }
+  if (b.dataset.act === 'del' && confirm('Delete this log?')) removeLog(e);
   if (b.dataset.act === 'mob') { studio.entryId = e.id; show('mobilize'); }
 };
 $('#search').oninput = renderList;
@@ -868,13 +946,34 @@ $('#dlg').addEventListener('close', () => {
     reasons: [...formReasons],
   };
   if (!data.text) return;
+  const target = editing;
+  saveLog(data, target).then(fresh => {
+    toast(target ? 'Log updated' : cloud.on ? 'Added to the shared web.' : 'Logged. Confusing, but better.');
+    if (fresh) afterNewLog(fresh);
+  }).catch(err => toast('Couldn’t save that: ' + (err.message || err)));
+});
+// Save to this device, or to the shared web when signed in. Resolves to the new log (or null for an edit).
+async function saveLog(data, target) {
+  if (cloud.on) {
+    const logs = cloud.db.collection('logs');
+    if (target) { await logs.doc(target.id).update(data); return null; }
+    const doc = { ...data, ...authorFields(), created: Date.now() };
+    const ref = await logs.add(doc);
+    return { id: ref.id, ...doc };
+  }
   let fresh = null;
-  if (editing) Object.assign(editing, data);
+  if (target) Object.assign(target, data);
   else { fresh = { ...data, id: uid(), created: Date.now() }; entries.push(fresh); }
   persist(); renderList();
-  toast(editing ? 'Log updated' : 'Logged. Confusing, but better.');
-  if (fresh) afterNewLog(fresh);
-});
+  return fresh;
+}
+async function removeLog(e) {
+  if (cloud.on) {
+    try { await cloud.db.collection('logs').doc(e.id).delete(); } catch (err) { toast('Couldn’t delete that: ' + (err.message || err)); }
+    return;
+  }
+  entries = entries.filter(x => x !== e); persist(); renderList();
+}
 
 /* ---------- Export / import ---------- */
 $('#exportBtn').onclick = () => download(new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' }), 'confusion-log.json');
@@ -885,9 +984,10 @@ $('#importFile').onchange = async ev => {
     const arr = JSON.parse(await f.text());
     if (!Array.isArray(arr)) throw 0;
     const ids = new Set(entries.map(e => e.id));
-    let n = 0;
-    for (const e of arr) if (e && e.text && !ids.has(e.id)) { entries.push({ kind: 'quote', reasons: [], created: Date.now(), ...e, id: e.id || uid() }); n++; }
-    persist(); renderList(); toast(`Imported ${n} log${n === 1 ? '' : 's'}`);
+    const fresh = arr.filter(e => e && e.text && !ids.has(e.id)).map(e => ({ kind: 'quote', reasons: [], created: Date.now(), ...e, id: e.id || uid() }));
+    if (cloud.on) await cloudAddMany(fresh);
+    else { entries.push(...fresh); persist(); renderList(); }
+    toast(`Imported ${fresh.length} log${fresh.length === 1 ? '' : 's'}${cloud.on ? ' to the shared web' : ''}`);
   } catch { toast('That file doesn’t look like a Confusion log.'); }
   ev.target.value = '';
 };
@@ -2204,6 +2304,293 @@ $('#tdlg').addEventListener('close', () => {
   saveText();
 });
 
+/* =========================================================
+   Shared web: sign in with Google and contribute (Firebase)
+   ========================================================= */
+// Paste the web-app config from Firebase here to switch sign-in on. Until then everything stays on this device.
+// (This config is safe to publish; access is controlled by the Firestore rules.)
+const FIREBASE_CONFIG = null;
+const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const scriptCache = {};
+function loadScript(src) {
+  return scriptCache[src] ||= new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = res;
+    s.onerror = () => { delete scriptCache[src]; rej(new Error('Couldn’t load ' + src)); };
+    document.head.appendChild(s);
+  });
+}
+function authorFields() {
+  const u = cloud.user;
+  return { authorUid: u.uid, authorName: u.displayName || (u.email || 'Someone').split('@')[0], authorPhoto: u.photoURL || '' };
+}
+async function initCloud() {
+  renderAccount();
+  if (!FIREBASE_CONFIG) return;
+  try {
+    for (const f of ['firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js']) await loadScript(FB + f);
+    firebase.initializeApp(FIREBASE_CONFIG);
+    cloud.db = firebase.firestore();
+    cloud.ready = true;
+    firebase.auth().getRedirectResult().catch(() => {});
+    firebase.auth().onAuthStateChanged(u => {
+      cloud.user = u;
+      u ? startShared() : stopShared();
+      renderAccount();
+    });
+  } catch (err) { console.error(err); toast('Couldn’t reach the shared web. Your logs are still saved on this device.'); }
+}
+function startShared() {
+  if (cloud.unsub) cloud.unsub();
+  cloud.on = true;
+  cloud.unsub = cloud.db.collection('logs').orderBy('created', 'desc').limit(2000).onSnapshot(snap => {
+    entries = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+    refreshAll();
+  }, err => toast('Couldn’t load the shared web: ' + err.message));
+}
+function stopShared() {
+  if (cloud.unsub) { cloud.unsub(); cloud.unsub = null; }
+  if (!cloud.on) return;
+  cloud.on = false;
+  entries = loadEntries();
+  refreshAll();
+}
+function refreshAll() {
+  renderList();
+  if (view === 'web') renderWeb();
+  if (view === 'script') renderChecklist();
+  if (view === 'mobilize' && !currentEntry()) openStudio();
+}
+async function cloudAddMany(list) {
+  const logs = cloud.db.collection('logs'), me = authorFields();
+  for (let i = 0; i < list.length; i += 400) {
+    const batch = cloud.db.batch();
+    for (const e of list.slice(i, i + 400)) {
+      const { id, authorUid, authorName, authorPhoto, ...data } = e;
+      batch.set(logs.doc(), { kind: 'quote', text: '', who: '', where: '', date: '', context: '', wonder: '', reasons: [], ...data, ...me, created: data.created || Date.now(), localId: id || '' });
+    }
+    await batch.commit();
+  }
+}
+async function signIn() {
+  const provider = new firebase.auth.GoogleAuthProvider();
+  try { await firebase.auth().signInWithPopup(provider); }
+  catch (err) {
+    if (/popup-blocked|operation-not-supported/.test(err.code || '')) return firebase.auth().signInWithRedirect(provider);
+    if (!/popup-closed|cancelled-popup/.test(err.code || '')) toast('Couldn’t sign in: ' + (err.message || err));
+  }
+}
+function renderAccount() {
+  const u = cloud.user, btn = $('#accountBtn');
+  btn.innerHTML = u ? `${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : '👤'} ${esc((u.displayName || 'You').split(' ')[0])}` : 'Sign in';
+  const local = loadEntries();
+  const mine = u ? new Set(entries.filter(e => e.authorUid === u.uid && e.localId).map(e => e.localId)) : new Set();
+  const toAdd = local.filter(e => !mine.has(e.id));
+  $('#acctBody').innerHTML = !FIREBASE_CONFIG
+    ? `<p style="margin:0">Shared sign-in isn’t switched on for this site yet, so your logs are saved on this device only.</p>`
+    : !u
+    ? `<p style="margin:0">Sign in to add your confusing moments to the shared web and see everyone else’s.</p>
+       <p class="mood-note" style="margin:0">Anyone who signs in can read the shared logs, and you can edit or delete only your own. The logs on this device stay here until you choose to add them.</p>
+       <div><button type="button" class="btn primary" data-acct="in">Sign in with Google</button></div>`
+    : `<div class="acct-me">${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : ''}<div><strong>${esc(u.displayName || 'Signed in')}</strong><div class="mood-note">${esc(u.email || '')}</div></div></div>
+       <p style="margin:0">You’re adding to the shared web. New logs go to everyone who’s signed in.</p>
+       ${toAdd.length ? `<div class="opt"><strong>Logs on this device</strong><p>You have ${toAdd.length} log${toAdd.length === 1 ? '' : 's'} saved only on this device.</p><div><button type="button" class="btn" data-acct="push">Add them to the shared web</button></div></div>` : ''}
+       <div><button type="button" class="btn ghost" data-acct="out">Sign out</button></div>`;
+}
+$('#accountBtn').onclick = () => { renderAccount(); $('#adlg').showModal(); };
+$('#acctBody').onclick = async ev => {
+  const b = ev.target.closest('[data-acct]'); if (!b) return;
+  if (!cloud.ready) { toast('The shared web is still loading. Try again in a moment.'); return; }
+  if (b.dataset.acct === 'in') { await signIn(); renderAccount(); }
+  if (b.dataset.acct === 'out') { await firebase.auth().signOut(); $('#adlg').close(); toast('Signed out. Showing the logs on this device.'); }
+  if (b.dataset.acct === 'push') {
+    const mine = new Set(entries.filter(e => e.authorUid === cloud.user.uid && e.localId).map(e => e.localId));
+    const toAdd = loadEntries().filter(e => !mine.has(e.id));
+    b.disabled = true; b.textContent = 'Adding…';
+    try { await cloudAddMany(toAdd); toast(`Added ${toAdd.length} log${toAdd.length === 1 ? '' : 's'} to the shared web.`); }
+    catch (err) { toast('Couldn’t add them: ' + (err.message || err)); }
+    renderAccount();
+  }
+};
+
+/* =========================================================
+   The confusion web: logs linked by shared dimensions, in 3D
+   ========================================================= */
+const FG_SRC = 'https://cdn.jsdelivr.net/npm/3d-force-graph@1.73.4/dist/3d-force-graph.min.js';
+const KIND_COLOR = { quote: '#6b8fff', situation: '#4fd1c5', sight: '#ffd56b' };
+const normName = s => s.trim().toLowerCase().replace(/^(the|my|a|an|our|her|his)\s+/, '').replace(/\s+/g, ' ');
+function sigWords(s) {
+  return [...new Set((s.toLowerCase().match(/[a-z’']+/g) || []).map(w => w.replace(/[’']s?$/, '')).filter(w => w.length > 3 && !STOP.has(w)))];
+}
+const monthLabel = ym => { const d = new Date(ym + '-15T12:00:00'); return isNaN(d) ? ym : d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' }); };
+const DIMS = [
+  { id: 'who', label: 'Same person', icon: '👤', color: '#ff6b8b', values: e => e.who ? [{ key: normName(e.who), label: e.who }] : [] },
+  { id: 'where', label: 'Same place', icon: '📍', color: '#4ade80', values: e => e.where ? [{ key: normName(e.where), label: e.where }] : [] },
+  { id: 'reason', label: 'Why it stuck', icon: '#', color: '#fbbf24', values: e => (e.reasons || []).map(r => ({ key: r, label: r })) },
+  { id: 'word', label: 'Shared words', icon: '🔤', color: '#c084fc', values: e => sigWords(`${e.text} ${e.context || ''}`).map(w => ({ key: w, label: `“${w}”` })) },
+  { id: 'when', label: 'Same month', icon: '🗓', color: '#38bdf8', values: e => e.date ? [{ key: e.date.slice(0, 7), label: monthLabel(e.date.slice(0, 7)) }] : [] },
+  { id: 'kind', label: 'Same kind', icon: '◆', color: '#94a3b8', values: e => [{ key: e.kind, label: { quote: 'Quotes', situation: 'Situations', sight: 'Sights' }[e.kind] || e.kind }] },
+  { id: 'by', label: 'Same contributor', icon: '✋', color: '#f472b6', cloudOnly: true, values: e => e.authorUid ? [{ key: e.authorUid, label: e.authorName || 'Someone' }] : [] },
+];
+const webOn = { who: true, where: true, reason: true, word: true, when: false, kind: false, by: true };
+let Graph = null, webFit = true, webSel = null, webData = { nodes: [], links: [] }, webNeighbors = new Set();
+
+function buildWeb() {
+  const nodes = entries.map(e => ({ id: 'L:' + e.id, type: 'log', e }));
+  const links = [];
+  for (const d of DIMS) {
+    if (!webOn[d.id] || (d.cloudOnly && !cloud.on)) continue;
+    const groups = new Map();
+    for (const e of entries) for (const v of d.values(e)) {
+      const k = d.id + ':' + v.key;
+      if (!groups.has(k)) groups.set(k, { label: v.label, logs: [] });
+      groups.get(k).logs.push(e);
+    }
+    for (const [k, g] of groups) {
+      if (g.logs.length < 2) continue;
+      nodes.push({ id: 'H:' + k, type: 'hub', dim: d, label: g.label, logs: g.logs });
+      g.logs.forEach(e => links.push({ source: 'H:' + k, target: 'L:' + e.id, dim: d }));
+    }
+  }
+  return { nodes, links };
+}
+function renderWebLegend() {
+  $('#webLegend').innerHTML = DIMS.filter(d => !d.cloudOnly || cloud.on).map(d =>
+    `<button class="${webOn[d.id] ? 'on' : ''}" data-dim="${d.id}"><span class="sw" style="background:${d.color}"></span>${esc(d.label)}</button>`).join('')
+    + `<span class="kinds"><span><i style="background:${KIND_COLOR.quote}"></i>Quote</span><span><i style="background:${KIND_COLOR.situation}"></i>Situation</span><span><i style="background:${KIND_COLOR.sight}"></i>Sight</span></span>`;
+}
+$('#webLegend').onclick = ev => {
+  const b = ev.target.closest('[data-dim]'); if (!b) return;
+  webOn[b.dataset.dim] = !webOn[b.dataset.dim];
+  webSel = null; renderWeb();
+};
+const linkEnd = x => typeof x === 'object' ? x.id : x;
+function nodeTip(n) {
+  if (n.type === 'log') return `<div class="wtip"><b>${esc(displayText(n.e))}</b>${metaLine(n.e) ? `<br>${esc(metaLine(n.e))}` : ''}</div>`;
+  return `<div class="wtip">${esc(n.dim.icon)} ${esc(n.label)} · ${n.logs.length} logs</div>`;
+}
+function webSize() {
+  const el = $('#web3d');
+  if (Graph) Graph.width(el.clientWidth).height(el.clientHeight);
+}
+addEventListener('resize', () => { if (view === 'web') webSize(); });
+
+async function renderWeb() {
+  renderWebLegend();
+  if (entries.length < 2) {
+    $('#webMsg').textContent = 'Log at least two moments to start weaving the web.';
+    if (Graph) Graph.graphData({ nodes: [], links: [] });
+    $('#webCard').hidden = true;
+    return;
+  }
+  $('#webMsg').textContent = Graph ? '' : 'Weaving the web…';
+  try { await loadScript(FG_SRC); }
+  catch { $('#webMsg').textContent = 'Couldn’t load the 3D web. Are you online?'; return; }
+  const el = $('#web3d');
+  if (!Graph) {
+    Graph = ForceGraph3D({ controlType: 'orbit' })(el)
+      .backgroundColor('#0b1430')
+      .showNavInfo(false)
+      .nodeLabel(nodeTip)
+      .nodeVal(n => n.type === 'log' ? 7 : 1.2 + n.logs.length * 0.6)
+      .nodeColor(n => {
+        const base = n.type === 'log' ? KIND_COLOR[n.e.kind] || '#6b8fff' : n.dim.color;
+        return !webSel || webNeighbors.has(n.id) ? base : '#25345e';
+      })
+      .nodeOpacity(0.95)
+      .nodeResolution(14)
+      .linkColor(l => !webSel || (webNeighbors.has(linkEnd(l.source)) && webNeighbors.has(linkEnd(l.target))) ? l.dim.color : '#1c2a4d')
+      .linkOpacity(0.55)
+      .linkWidth(l => webSel && webNeighbors.has(linkEnd(l.source)) && webNeighbors.has(linkEnd(l.target)) ? 1.6 : 0.6)
+      .linkDirectionalParticles(l => webSel && webNeighbors.has(linkEnd(l.source)) && webNeighbors.has(linkEnd(l.target)) ? 3 : 0)
+      .linkDirectionalParticleWidth(1.8)
+      .nodeRelSize(5)
+      .cooldownTicks(150)
+      .onEngineStop(() => { if (webFit) { webFit = false; Graph.zoomToFit(900, 40); } })
+      .onNodeClick(n => selectWebNode(n, true))
+      .onBackgroundClick(() => selectWebNode(null));
+    Graph.d3Force('charge').strength(-90);
+    Graph.d3Force('link').distance(38);
+    const c = Graph.controls();
+    c.autoRotate = true; c.autoRotateSpeed = 0.6;
+    el.addEventListener('pointerdown', () => { c.autoRotate = false; });
+  }
+  webSize();
+  Graph.resumeAnimation();
+  webData = buildWeb();
+  webFit = true;
+  Graph.graphData(webData);
+  setTimeout(() => { if (webFit && view === 'web') { webFit = false; Graph.zoomToFit(900, 40); } }, 1800);
+  $('#webMsg').textContent = '';
+  if (webSel) {
+    const again = webData.nodes.find(n => n.id === webSel.id);
+    again ? selectWebNode(again, false) : selectWebNode(null);
+  } else $('#webCard').hidden = true;
+}
+function refreshWebStyle() {
+  if (!Graph) return;
+  ['nodeColor', 'linkColor', 'linkWidth', 'linkDirectionalParticles'].forEach(k => Graph[k](Graph[k]()));
+}
+function selectWebNode(n, fly) {
+  webSel = n;
+  webNeighbors = new Set();
+  if (n) {
+    webNeighbors.add(n.id);
+    for (const l of webData.links) {
+      const s = linkEnd(l.source), t = linkEnd(l.target);
+      if (s === n.id) webNeighbors.add(t);
+      if (t === n.id) webNeighbors.add(s);
+    }
+    if (n.type === 'log') {
+      // also light up the other logs reachable through this log's hubs
+      for (const l of webData.links) {
+        const s = linkEnd(l.source), t = linkEnd(l.target);
+        if (webNeighbors.has(s) && s.startsWith('H:')) webNeighbors.add(t);
+      }
+    }
+    if (fly && n.x !== undefined) {
+      const dist = n.type === 'log' ? 110 : 160, r = 1 + dist / (Math.hypot(n.x, n.y, n.z) || 1);
+      Graph.cameraPosition({ x: n.x * r, y: n.y * r, z: n.z * r }, n, 1100);
+      Graph.controls().autoRotate = false;
+    }
+  }
+  refreshWebStyle();
+  renderWebCard();
+}
+function renderWebCard() {
+  const card = $('#webCard'), n = webSel;
+  if (!n) { card.hidden = true; return; }
+  card.hidden = false;
+  if (n.type === 'log') {
+    const e = n.e;
+    const hubs = webData.links.filter(l => linkEnd(l.target) === n.id).map(l => webData.nodes.find(x => x.id === linkEnd(l.source))).filter(Boolean);
+    card.innerHTML = `
+      <span class="kind">${esc(e.kind)}</span>
+      <p class="text">${esc(displayText(e))}</p>
+      ${metaLine(e) ? `<p class="meta">${esc(metaLine(e))}</p>` : ''}
+      ${cloud.on && e.authorName ? `<p class="meta">Added by ${esc(e.authorUid === cloud.user?.uid ? 'you' : e.authorName)}</p>` : ''}
+      ${hubs.length ? `<div class="mood-note">Linked by</div><div class="links">${hubs.map(h => `<span style="border-color:${h.dim.color}">${esc(h.dim.icon)} ${esc(h.label)}</span>`).join('')}</div>` : '<p class="mood-note">Not linked to anything yet. A floating mystery.</p>'}
+      <div class="row">
+        <button class="btn primary" data-wact="mob" data-id="${e.id}">Mobilize</button>
+        <button class="btn ghost" data-wact="text" data-id="${e.id}">Text</button>
+        <button class="btn ghost" data-wact="close" aria-label="Close">✕</button>
+      </div>`;
+  } else {
+    card.innerHTML = `
+      <div class="row"><strong style="color:${n.dim.color}; filter:brightness(.8)">${esc(n.dim.icon)} ${esc(n.label)}</strong><button class="btn ghost" data-wact="close" aria-label="Close">✕</button></div>
+      <div class="mood-note">${esc(n.dim.label)} · ${n.logs.length} logs</div>
+      <ul>${n.logs.map(e => `<li><button data-wact="go" data-id="${e.id}">${esc(displayText(e).slice(0, 90))}${displayText(e).length > 90 ? '…' : ''}</button></li>`).join('')}</ul>`;
+  }
+}
+$('#webCard').onclick = ev => {
+  const b = ev.target.closest('[data-wact]'); if (!b) return;
+  const e = entries.find(x => x.id === b.dataset.id);
+  if (b.dataset.wact === 'close') selectWebNode(null);
+  if (b.dataset.wact === 'mob' && e) { studio.entryId = e.id; show('mobilize'); }
+  if (b.dataset.wact === 'text' && e) openSend(e);
+  if (b.dataset.wact === 'go' && e) { const n = webData.nodes.find(x => x.id === 'L:' + e.id); if (n) selectWebNode(n, true); }
+};
+
 /* ---------- Viewer: a shared link (#v=…) shows just the animated piece ---------- */
 function viewedCfg() {
   const m = location.hash.match(/^#v=([A-Za-z0-9_-]+)$/);
@@ -2220,7 +2607,7 @@ async function startViewer(cfg) {
   document.body.style.background = cfg.layout === 'button' ? '#f3f6ff' : cfg.bg;
   const wrap = document.createElement('div');
   wrap.id = 'viewer';
-  wrap.innerHTML = `<div id="viewStage"></div><a class="view-foot" href="${esc(SITE)}">Made with Confusion · make your own</a>`;
+  wrap.innerHTML = `<div id="viewStage"></div><a class="view-foot" href="${esc(SITE)}">Made with Confusion Web · make your own</a>`;
   document.body.appendChild(wrap);
   try { await document.fonts.load(`${cfg.italic ? 'italic ' : ''}${cfg.weight} 40px "${cfg.font}"`); } catch {}
   if (!window.p5) { $('#viewStage').textContent = cfg.text; return; }
@@ -2235,6 +2622,7 @@ else {
   renderList();
   checkMorning();
   $('#bellBtn').classList.toggle('on', morning.on);
+  initCloud();
   document.fonts.ready.then(() => { if (view === 'mobilize') refreshStudio(); });
 }
 </script>
