@@ -211,8 +211,8 @@
 
 
   /* ---------- Makes ---------- */
-  .makes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 16px; }
-  @media (max-width: 640px) { .makes { grid-template-columns: repeat(3, 1fr); } }
+  .makes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+  @media (max-width: 640px) { .makes { grid-template-columns: repeat(2, 1fr); } }
   .makes button {
     border: 2px solid var(--line); background: var(--white); border-radius: 12px; padding: 12px 8px;
     cursor: pointer; display: grid; gap: 2px; justify-items: center; font-weight: 600; font-size: 14px; color: var(--ink);
@@ -333,14 +333,13 @@
     <div class="head-row">
       <div class="grow">
         <h2>Mobilize your misunderstanding</h2>
-        <p class="sub">Turn a log into something you can send: animated text, a GIF, a sticker, a poster or a song.</p>
+        <p class="sub">Turn a log into something you can send: an animated GIF, a sticker, a poster or a song.</p>
       </div>
       <select class="search" id="entrySelect" style="width:280px"></select>
     </div>
 
     <div class="makes" id="makes">
-      <button data-make="text" class="on"><span class="ico">✨</span>Animated text<small>card or button</small></button>
-      <button data-make="gif"><span class="ico">🎞️</span>GIF<small>a looping animation</small></button>
+      <button data-make="text" class="on"><span class="ico">✨</span>Animated text<small>GIF or still image</small></button>
       <button data-make="sticker"><span class="ico">🏷️</span>Sticker<small>see-through PNG</small></button>
       <button data-make="poster"><span class="ico">🖼️</span>Poster<small>with a picture</small></button>
       <button data-make="song"><span class="ico">🎵</span>Song<small>lyrics and a tune</small></button>
@@ -507,29 +506,11 @@
           </select>
         </div>
         <div class="ctl" data-for="text">
-          Interaction <span class="mood-note">What happens when someone touches it</span>
-          <select id="interactSel">
-            <option value="repel">Letters run from the cursor</option>
-            <option value="attract">Letters follow the cursor</option>
-            <option value="grow">Letters grow on hover</option>
-            <option value="scatter">Click to scatter</option>
-            <option value="none">None</option>
-          </select>
-        </div>
-        <div class="ctl" data-for="text">
-          Make it a
-          <div class="seg" id="layoutSeg">
-            <button data-v="card" class="on">Card</button>
-            <button data-v="button">Button</button>
+          Send it as
+          <div class="seg" id="tfmtSeg">
+            <button data-v="gif" class="on">GIF</button>
+            <button data-v="png">Still image</button>
           </div>
-        </div>
-        <div class="ctl" data-for="text" id="linkRow">
-          Button link <span class="mood-note">Optional. Opens when the button is clicked.</span>
-          <input type="text" id="linkIn" placeholder="https://…">
-        </div>
-        <div class="ctl" data-for="text">
-          <span class="mood-note">Share sends a link that opens your animated text in any phone’s browser. Want it on your own website instead?</span>
-          <div><button class="btn ghost" id="embedBtn" style="padding-left:0">Copy embed code</button></div>
         </div>
 
         <div class="divider"></div>
@@ -1169,8 +1150,7 @@ function lcSketch(p, cfg, env) {
    Mobilize studio
    ========================================================= */
 const MAKES = {
-  text:    { save: 'Save .html', copy: 'Copy link', hint: 'Live preview: move your mouse over it, or click it.' },
-  gif:     { save: 'Save .gif', copy: 'Copy still', hint: 'This loop is what your GIF will look like.' },
+  text:    { save: 'Save .gif', copy: 'Copy still', hint: 'This loop is what your GIF will look like.' },
   sticker: { save: 'Save .png', copy: 'Copy', hint: 'The checks show the see-through background. They aren’t in the file.' },
   poster:  { save: 'Save .png', copy: 'Copy', hint: '' },
   song:    { save: 'Save .wav', copy: 'Copy lyrics', hint: '' },
@@ -1178,7 +1158,7 @@ const MAKES = {
 const studio = {
   entryId: null, make: 'text',
   font: 'Playfair Display', size: 1, align: 'center', attrib: true, italic: 'normal', lh: 1.2, letter: 0,
-  anim: 'wave', speed: 1, interact: 'repel', layout: 'card', link: '', shape: 'none',
+  anim: 'wave', speed: 1, tfmt: 'gif', shape: 'none',
   colors: { text: ['#ffffff', '#0f1b3d'], gif: ['#1d4ed8', '#ffffff'], sticker: ['#ffd84d', '#0f1b3d'], poster: ['#0f1b3d', '#ffffff'] },
   sticker: { shape: 'bubble', tilt: -4, outline: true },
   poster: { ratio: '4:5', layout: 'bottom', img: null, credit: '', fade: 0.5, pick: null },
@@ -1209,13 +1189,12 @@ $('#fontSel').innerHTML = [...new Set(FONTS.map(f => f.group))].map(g =>
 /* ---------- Animated text + GIF: live p5 preview ---------- */
 let live = null, liveCfg = null;
 function sketchCfg() {
-  const e = currentEntry(), f = curFont(), { bg, fg } = colors(), isText = studio.make === 'text';
-  const layout = isText ? studio.layout : 'card';
+  const e = currentEntry(), f = curFont(), { bg, fg } = colors(), layout = 'card';
   return {
     text: displayText(e), meta: studio.attrib ? metaLine(e) : '',
     font: f.name, weight: f.w, italic: studio.italic === 'italic', size: studio.size, lh: studio.lh, letter: studio.letter, align: studio.align,
     fg, bg, shape: layout === 'button' ? 'none' : studio.shape, img: null, dim: 0,
-    anim: studio.anim, speed: studio.speed, interact: isText ? studio.interact : 'none', layout, link: isText ? studio.link : '',
+    anim: studio.anim, speed: studio.speed, interact: 'none', layout, link: '',
   };
 }
 function startLive() {
@@ -1664,26 +1643,25 @@ function stopAnim() { if (live) live.noLoop(); stopSong(); }
 function syncPanel() {
   const m = studio.make;
   document.querySelectorAll('#panel [data-for]').forEach(el => { el.style.display = el.dataset.for.split(' ').includes(m) ? '' : 'none'; });
-  if (m === 'text' && studio.layout === 'button') $('#shapeRow').style.display = 'none';
-  if (!(m === 'text' && studio.layout === 'button')) $('#linkRow').style.display = 'none';
   if (m === 'poster' && !studio.poster.img) $('#fadeRow').style.display = 'none';
   const { bg, fg } = colors();
   $('#bgCol').value = bg; $('#fgCol').value = fg;
   $('#colNote').textContent = m === 'sticker' ? 'Sticker · Text' : 'Background · Text';
-  $('#copyBtn').textContent = MAKES[m].copy;
-  $('#saveBtn').textContent = MAKES[m].save;
-  $('#liveHint').textContent = m === 'text' && studio.interact === 'none' ? '' : MAKES[m].hint;
+  const still = m === 'text' && studio.tfmt === 'png';
+  $('#copyBtn').textContent = still ? 'Copy' : MAKES[m].copy;
+  $('#saveBtn').textContent = still ? 'Save .png' : MAKES[m].save;
+  $('#liveHint').textContent = still ? 'Your image is the first frame of this.' : MAKES[m].hint;
   document.querySelectorAll('#makes button').forEach(b => b.classList.toggle('on', b.dataset.make === m));
 }
 function renderPreview() {
   const e = currentEntry(); if (!e) return;
   const m = studio.make;
   syncPanel();
-  $('#p5stage').style.display = m === 'text' || m === 'gif' ? '' : 'none';
+  $('#p5stage').style.display = m === 'text' ? '' : 'none';
   $('#preview').style.display = m === 'sticker' || m === 'poster' ? '' : 'none';
   $('#songSheet').style.display = m === 'song' ? '' : 'none';
   if (m !== 'song') stopSong();
-  if (m === 'text' || m === 'gif') startLive(); else if (live) live.noLoop();
+  if (m === 'text') startLive(); else if (live) live.noLoop();
   if (m === 'sticker') { preview.width = preview.height = 1080; drawSticker(pctx, 1080, e, opts(), true); }
   if (m === 'poster') { const [w, h] = POSTER_SIZES[studio.poster.ratio]; preview.width = w; preview.height = h; drawPoster(pctx, w, h, e, opts()); }
   if (m === 'song' && !songPlay) renderSong();
@@ -1719,8 +1697,6 @@ onInput('#fgCol', t => { if (studio.colors[studio.make]) studio.colors[studio.ma
 onInput('#shapeSel', t => studio.shape = t.value, 'onchange');
 onInput('#animSel', t => studio.anim = t.value, 'onchange');
 onInput('#speedSel', t => studio.speed = +t.value);
-onInput('#interactSel', t => studio.interact = t.value, 'onchange');
-onInput('#linkIn', t => studio.link = t.value.trim());
 onInput('#tiltSel', t => studio.sticker.tilt = +t.value);
 onInput('#outlineChk', t => studio.sticker.outline = t.checked, 'onchange');
 onInput('#fadeSel', t => studio.poster.fade = +t.value);
@@ -1737,7 +1713,7 @@ function bindSeg(sel, set) {
 }
 bindSeg('#alignSeg', v => studio.align = v);
 bindSeg('#italicSeg', v => studio.italic = v);
-bindSeg('#layoutSeg', v => studio.layout = v);
+bindSeg('#tfmtSeg', v => studio.tfmt = v);
 bindSeg('#stShapeSeg', v => studio.sticker.shape = v);
 bindSeg('#ratioSeg', v => studio.poster.ratio = v);
 bindSeg('#playoutSeg', v => studio.poster.layout = v);
@@ -1781,54 +1757,6 @@ function makeTextPng() {
   const t = p => (studio.anim === 'typewriter' || studio.anim === 'fade') ? p.lcLoopLen() * 0.85 : 0;
   return withStillSketch(1080, p => { p.lcRenderAt(t(p)); return new Promise(r => p.canvas.toBlob(r, 'image/png')); });
 }
-const P5_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js';
-function exportParts() {
-  const cfg = sketchCfg();
-  const f = FONTS.find(x => x.name === cfg.font);
-  const fonts = fontsHref([f, ...(f.name === 'Inter' ? [] : [{ name: 'Inter', w: 500 }])]);
-  return { cfg, fonts, json: JSON.stringify(cfg).replace(/</g, '\\u003c') };
-}
-function interactiveHtml() {
-  const { cfg, fonts, json } = exportParts();
-  const widthFn = cfg.layout === 'button' ? 'Math.min(innerWidth - 32, 480)' : 'Math.min(innerWidth - 32, innerHeight - 32, 900)';
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(cfg.text.slice(0, 60))}</title>
-<link rel="stylesheet" href="${fonts}">
-<style>html,body{margin:0;height:100%;background:${cfg.layout === 'button' ? '#f3f6ff' : cfg.bg}}body{display:grid;place-items:center}canvas{display:block;border-radius:10px}</style>
-</head>
-<body>
-<div id="lc"></div>
-<script src="${P5_SRC}"><\/script>
-<script>
-${lcSketch.toString()}
-const cfg = ${json};
-document.fonts.ready.then(() => new p5(p => lcSketch(p, cfg, { width: () => ${widthFn} }), document.getElementById('lc')));
-<\/script>
-</body>
-</html>
-`;
-}
-function embedCode() {
-  const { cfg, fonts, json } = exportParts();
-  const id = 'lc-' + uid();
-  const widthFn = cfg.layout === 'button' ? '320' : `Math.min(document.getElementById('${id}').parentElement.clientWidth || 500, 500)`;
-  return `<!-- Confusion: animated ${cfg.layout} (made with p5.js) -->
-<link rel="stylesheet" href="${fonts}">
-<div id="${id}" style="display:inline-block"></div>
-<script src="${P5_SRC}"><\/script>
-<script>
-(function () {
-${lcSketch.toString()}
-var cfg = ${json};
-new p5(function (p) { lcSketch(p, cfg, { width: function () { return ${widthFn}; } }); }, '${id}');
-})();
-<\/script>
-`;
-}
 function canvasBlob(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   draw(c.getContext('2d'));
@@ -1836,63 +1764,45 @@ function canvasBlob(w, h, draw) {
 }
 function makeBlob() {
   const e = currentEntry(), m = studio.make;
-  if (m === 'gif') return makeTextGif();
+  if (m === 'text') return studio.tfmt === 'gif' ? makeTextGif() : makeTextPng();
   if (m === 'sticker') return canvasBlob(512, 512, ctx => drawSticker(ctx, 512, e, opts(), false));
   if (m === 'poster') { const [w, h] = POSTER_SIZES[studio.poster.ratio]; return canvasBlob(w, h, ctx => drawPoster(ctx, w, h, e, opts())); }
-  if (m === 'song') return songWav(currentSong());
-  return Promise.resolve(new Blob([interactiveHtml()], { type: 'text/html' }));
+  return songWav(currentSong());
 }
-const EXT = { text: 'html', gif: 'gif', sticker: 'png', poster: 'png', song: 'wav' };
-const fileName = () => `${slug(currentEntry().text)}-${studio.make}.${EXT[studio.make]}`;
-const BUSY = { gif: 'Building your GIF…', song: 'Recording your song…' };
+const EXT = { sticker: 'png', poster: 'png', song: 'wav' };
+const ext = () => studio.make === 'text' ? studio.tfmt : EXT[studio.make];
+const fileName = () => `${slug(currentEntry().text)}-${studio.make === 'text' ? 'animated' : studio.make}.${ext()}`;
+const BUSY = { gif: 'Building your GIF…', wav: 'Recording your song…' };
 let busy = false;
 async function withBusy(fn) {
   if (busy) return;
   busy = true;
   const btns = ['#copyBtn', '#saveBtn', '#shareBtn'].map(s => $(s));
   btns.forEach(b => b.disabled = true);
-  if (BUSY[studio.make]) toast(BUSY[studio.make]);
+  if (BUSY[ext()]) toast(BUSY[ext()]);
   try { await fn(); }
   catch (err) { console.error(err); toast('Something went wrong making that. Try again?'); }
   finally { busy = false; btns.forEach(b => b.disabled = false); }
 }
 $('#saveBtn').onclick = () => withBusy(async () => {
   download(await makeBlob(), fileName());
-  toast(studio.make === 'text' ? 'Saved. Open the .html file in any browser, or send it to someone.' : 'Saved ' + fileName());
+  toast('Saved ' + fileName());
 });
 $('#copyBtn').onclick = () => withBusy(async () => {
   const m = studio.make;
   try {
-    if (m === 'text') { await navigator.clipboard.writeText(shareLink()); toast('Link copied. Paste it into a text and it opens on any phone.'); return; }
     if (m === 'song') { await navigator.clipboard.writeText(songLyrics(currentSong())); toast('Lyrics copied'); return; }
-    const png = m === 'gif' ? makeTextPng() : makeBlob();
+    const gif = m === 'text' && studio.tfmt === 'gif';
+    const png = m === 'text' ? makeTextPng() : makeBlob();
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
-    toast(m === 'gif' ? 'Copied a still. Clipboards can’t hold GIFs, so use Save for the animation.' : 'Copied');
+    toast(gif ? 'Copied a still. Clipboards can’t hold GIFs, so use Save for the animation.' : 'Copied');
   } catch { toast('This browser blocked copying. Try Save instead.'); }
 });
-/* ---------- Shareable links: the animated text travels inside the URL ---------- */
+/* ---------- Old shared links (#v=…) still open in the viewer below ---------- */
 const SITE = /^https?:/.test(location.protocol) ? location.origin + location.pathname : 'https://jenniferlong568.github.io/confusion/';
-const b64e = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
-function shareLink() {
-  const { img, dim, ...cfg } = sketchCfg();
-  return `${SITE}#v=${b64e(JSON.stringify(cfg))}`;
-}
-$('#embedBtn').onclick = async () => {
-  try { await navigator.clipboard.writeText(embedCode()); toast(`Embed code copied. Paste it into any web page to add your ${studio.layout}.`); }
-  catch { toast('This browser blocked copying. Try Save .html instead.'); }
-};
-function shareLinkNow() {
-  const url = shareLink(), e = currentEntry();
-  const text = `Something confusing happened 🤔 ${displayText(e)}`;
-  if (navigator.share) return navigator.share({ title: 'Confusion', text, url }).catch(() => {});
-  return navigator.clipboard.writeText(`${text}\n${url}`)
-    .then(() => toast('Link copied. Paste it into a text and it opens on any phone.'))
-    .catch(() => toast('Couldn’t copy the link. Try Copy link.'));
-}
 
 $('#shareBtn').onclick = () => withBusy(async () => {
-  if (studio.make === 'text') { await shareLinkNow(); return; }
   const e = currentEntry(), blob = await makeBlob();
   const file = new File([blob], fileName(), { type: blob.type });
   const text = studio.make === 'song' ? songLyrics(currentSong()) : `${displayText(e)}${metaLine(e) ? '\n' + metaLine(e) : ''}\n\nLife: confusing, but better.`;
