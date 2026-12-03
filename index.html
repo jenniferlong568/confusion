@@ -277,17 +277,23 @@
   .web-msg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); text-align: center; padding: 20px; pointer-events: none; font-size: 15px; }
   .web-msg:empty { display: none; }
   .quick {
-    position: fixed; left: 50%; bottom: max(7vh, 28px); transform: translateX(-50%);
-    width: min(720px, calc(100vw - 32px)); z-index: 5; text-align: center;
+    position: fixed; left: 50%; bottom: max(6vh, 24px); transform: translateX(-50%);
+    width: min(720px, calc(100vw - 32px)); z-index: 5;
+    display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 20px;
+    background: #000; border: 2px solid var(--neon); border-radius: 999px;
+    box-shadow: 0 0 0 6px #000, 0 0 22px rgba(45,226,255,.55);
   }
   .quick input {
-    width: 100%; background: rgba(0,0,0,.55); border: 0; border-bottom: 2px solid var(--neon);
-    color: var(--neon); caret-color: var(--neon); text-align: center; padding: 12px 8px;
-    font-size: clamp(20px, 4vw, 32px); font-weight: 500; text-shadow: var(--glow); outline: none;
-    box-shadow: 0 10px 24px -16px rgba(45,226,255,.9);
+    flex: 1; min-width: 0; background: transparent; border: 0; outline: none;
+    color: #e6fdff; caret-color: var(--neon); padding: 10px 0;
+    font-size: clamp(18px, 3vw, 24px); font-weight: 500;
   }
-  .quick input::placeholder { color: var(--neon); opacity: .45; text-shadow: none; }
-  .quick p { margin: 10px 0 0; font-size: 12px; color: var(--muted); min-height: 1em; }
+  .quick input::placeholder { color: var(--neon); opacity: .85; }
+  .quick-go {
+    border: 0; border-radius: 999px; background: var(--neon); color: #000; font-weight: 700;
+    font-size: 15px; padding: 10px 18px; cursor: pointer; white-space: nowrap;
+  }
+  .hint-top { margin: 0; font-size: 14px; color: var(--muted); }
   .web-card {
     position: fixed; right: 16px; top: 64px; width: min(380px, calc(100vw - 32px)); max-height: 55vh; overflow: auto; z-index: 6;
     background: rgba(0,0,0,.88); border: 1px solid var(--blue-200); border-radius: 12px; padding: 14px 16px;
@@ -378,7 +384,7 @@
     <div class="web-card" id="webCard" hidden></div>
     <form class="quick" id="quickForm" autocomplete="off">
       <input id="quickText" maxlength="500" placeholder="type something confusing" aria-label="Type something confusing" enterkeyhint="done">
-      <p id="quickHint"></p>
+      <button class="quick-go" aria-label="Add to the web">Add ↵</button>
     </form>
   </section>
 
@@ -628,31 +634,33 @@
   <form method="dialog" id="entryForm">
     <div class="dlg-head"><h3 id="dlgTitle">New log</h3><button class="btn ghost" value="cancel" formnovalidate>✕</button></div>
     <div class="dlg-body">
+      <p class="hint-top" id="dlgIntro" hidden>It’s in the web. Add a few details so it links up with the rest.</p>
+      <div class="f" style="display:grid; gap:6px; font-size:13px; font-weight:600">What is it?
       <div class="seg" id="kindSeg">
         <button type="button" data-v="quote" class="on">Quote</button>
         <button type="button" data-v="situation">Situation</button>
         <button type="button" data-v="sight">Sight</button>
-      </div>
+      </div></div>
       <label class="f"><span id="textLabel">What was said?</span>
         <textarea id="fText" required rows="3" placeholder="“The moon is basically a big rock with commitment issues.”"></textarea>
       </label>
       <div class="row2">
-        <label class="f">Who said it? <input id="fWho" placeholder="A barista, my uncle, a stranger…"></label>
-        <label class="f">When? <input id="fDate" type="date"></label>
+        <label class="f" id="whoWrap"><span id="whoLabel">Who said it?</span> <input id="fWho"></label>
+        <label class="f"><span id="dateLabel">When?</span> <input id="fDate" type="date"></label>
       </div>
-      <label class="f">Where? <input id="fWhere" placeholder="The 6 train, the office kitchen…"></label>
-      <label class="f">Context <span class="hint">What was happening around it?</span>
-        <textarea id="fContext" rows="2" placeholder="We were waiting in line and nobody had asked."></textarea>
+      <label class="f"><span id="whereLabel">Where?</span> <input id="fWhere"></label>
+      <label class="f"><span id="ctxLabel">Context</span>
+        <textarea id="fContext" rows="2"></textarea>
       </label>
       <div class="f" style="display:grid; gap:6px; font-size:13px; font-weight:600">Why it stuck
         <div class="pick" id="reasonPick"></div>
       </div>
-      <label class="f">What do you want to know? <span class="hint">optional</span>
-        <input id="fWonder" placeholder="Is that true? What happened next?">
+      <label class="f"><span><span id="wonderLabel">What do you want to know?</span> <span class="hint">optional</span></span>
+        <input id="fWonder">
       </label>
     </div>
     <div class="dlg-foot">
-      <button class="btn" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn" value="cancel" formnovalidate id="cancelEntry">Cancel</button>
       <button class="btn primary" id="saveEntry" value="save">Save log</button>
     </div>
   </form>
@@ -908,11 +916,43 @@ $('#search').oninput = renderList;
 
 /* ---------- Entry dialog ---------- */
 let editing = null, formKind = 'quote', formReasons = new Set();
-const KIND_LABEL = { quote: 'What was said?', situation: 'What happened?', sight: 'What did you see?' };
+const KIND_FIELDS = {
+  quote: {
+    text: ['What was said?', '“The moon is basically a big rock with commitment issues.”'],
+    who: ['Who said it?', 'A barista, my uncle, a stranger…'],
+    date: 'When was it said?',
+    where: ['Where were you?', 'The 6 train, the office kitchen…'],
+    ctx: ['What was going on when they said it?', 'We were waiting in line and nobody had asked.'],
+    wonder: ['What would you ask them?', 'What did you mean by that?'],
+  },
+  situation: {
+    text: ['What happened?', 'A woman was walking a cat on a leash, and the cat was in charge.'],
+    who: ['Who was involved?', 'A stranger, my roommate, a pigeon…'],
+    date: 'When did it happen?',
+    where: ['Where did it happen?', 'The park, aisle 9, a wedding…'],
+    ctx: ['What led up to it?', 'Everyone was pretending not to stare.'],
+    wonder: ['What do you want to know?', 'How did it end? Why would anyone do that?'],
+  },
+  sight: {
+    text: ['What did you see?', 'A single shoe on top of a traffic light.'],
+    who: null,
+    date: 'When did you see it?',
+    where: ['Where did you see it?', 'A shop window, the sky over the bridge…'],
+    ctx: ['What was around it?', 'Rush hour. Nobody else seemed to notice.'],
+    wonder: ['What do you want to know?', 'Who put it there? How?'],
+  },
+};
 function setKind(k) {
   formKind = k;
+  const F = KIND_FIELDS[k];
   document.querySelectorAll('#kindSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === k));
-  $('#textLabel').textContent = KIND_LABEL[k];
+  $('#textLabel').textContent = F.text[0]; $('#fText').placeholder = F.text[1];
+  $('#whoWrap').hidden = !F.who;
+  if (F.who) { $('#whoLabel').textContent = F.who[0]; $('#fWho').placeholder = F.who[1]; }
+  $('#dateLabel').textContent = F.date;
+  $('#whereLabel').textContent = F.where[0]; $('#fWhere').placeholder = F.where[1];
+  $('#ctxLabel').textContent = F.ctx[0]; $('#fContext').placeholder = F.ctx[1];
+  $('#wonderLabel').textContent = F.wonder[0]; $('#fWonder').placeholder = F.wonder[1];
 }
 document.querySelectorAll('#kindSeg button').forEach(b => b.onclick = () => setKind(b.dataset.v));
 function renderReasons() {
@@ -922,9 +962,14 @@ $('#reasonPick').onclick = ev => {
   const b = ev.target.closest('button'); if (!b) return;
   const r = b.dataset.r; formReasons.has(r) ? formReasons.delete(r) : formReasons.add(r); renderReasons();
 };
-function openDialog(e) {
+let detailsFor = null; // a log just typed on the home page, waiting for its details
+function openDialog(e, asDetails) {
   editing = e || null;
-  $('#dlgTitle').textContent = e ? 'Edit log' : 'New log';
+  detailsFor = asDetails ? e : null;
+  $('#dlgTitle').textContent = asDetails ? 'Add the details' : e ? 'Edit log' : 'New log';
+  $('#dlgIntro').hidden = !asDetails;
+  $('#cancelEntry').textContent = asDetails ? 'Skip' : 'Cancel';
+  $('#saveEntry').textContent = asDetails ? 'Save details' : 'Save log';
   setKind(e?.kind || 'quote');
   $('#fText').value = e?.text || '';
   $('#fWho').value = e?.who || '';
@@ -935,21 +980,23 @@ function openDialog(e) {
   formReasons = new Set(e?.reasons || []);
   renderReasons();
   $('#dlg').showModal();
-  setTimeout(() => $('#fText').focus(), 50);
+  setTimeout(() => (asDetails ? (KIND_FIELDS[formKind].who ? $('#fWho') : $('#fWhere')) : $('#fText')).focus(), 50);
 }
 $('#newBtn').onclick = () => openDialog();
 $('#dlg').addEventListener('close', () => {
-  if ($('#dlg').returnValue !== 'save') return;
+  const pending = detailsFor; detailsFor = null;
+  if ($('#dlg').returnValue !== 'save') { if (pending) afterNewLog(pending); return; }
   const data = {
-    kind: formKind, text: $('#fText').value.trim(), who: $('#fWho').value.trim(), date: $('#fDate').value,
+    kind: formKind, text: $('#fText').value.trim(), who: formKind === 'sight' ? '' : $('#fWho').value.trim(), date: $('#fDate').value,
     where: $('#fWhere').value.trim(), context: $('#fContext').value.trim(), wonder: $('#fWonder').value.trim(),
     reasons: [...formReasons],
   };
-  if (!data.text) return;
+  if (!data.text) { if (pending) afterNewLog(pending); return; }
   const target = editing;
   saveLog(data, target).then(fresh => {
-    toast(target ? 'Log updated' : cloud.on ? 'Added to the shared web.' : 'Logged. Confusing, but better.');
+    toast(pending ? 'Details added. Watch it link up.' : target ? 'Log updated' : cloud.on ? 'Added to the shared web.' : 'Logged. Confusing, but better.');
     if (fresh) afterNewLog(fresh);
+    if (pending) afterNewLog({ ...pending, ...data });
   }).catch(err => toast('Couldn’t save that: ' + (err.message || err)));
 });
 // Save to this device, or to the shared web when signed in. Resolves to the new log (or null for an edit).
@@ -2428,10 +2475,10 @@ function sigWords(s) {
 }
 const monthLabel = ym => { const d = new Date(ym + '-15T12:00:00'); return isNaN(d) ? ym : d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' }); };
 const DIMS = [
-  { id: 'word', label: 'Shared word', values: e => sigWords(`${e.text} ${e.context || ''}`).map(w => ({ key: w, label: w })) },
   { id: 'who', label: 'Same person', values: e => e.who ? [{ key: normName(e.who), label: e.who }] : [] },
   { id: 'where', label: 'Same place', values: e => e.where ? [{ key: normName(e.where), label: e.where }] : [] },
   { id: 'reason', label: 'Why it stuck', values: e => (e.reasons || []).map(r => ({ key: r, label: r })) },
+  { id: 'kind', label: 'Same kind', values: e => [{ key: e.kind, label: { quote: 'Quotes', situation: 'Situations', sight: 'Sights' }[e.kind] || e.kind }] },
   { id: 'by', label: 'Same contributor', cloudOnly: true, values: e => e.authorUid ? [{ key: e.authorUid, label: e.authorName || 'Someone' }] : [] },
 ];
 let Graph = null, webFit = true, webSel = null, webData = { nodes: [], links: [] }, webNeighbors = new Set();
@@ -2497,6 +2544,12 @@ function neonLabel(n) {
   n.__sprite = sprite;
   return sprite;
 }
+function gravity(k) {
+  let nodes = [];
+  const f = alpha => { for (const n of nodes) { n.vx -= n.x * k * alpha; n.vy -= n.y * k * alpha; n.vz -= (n.z || 0) * k * alpha; } };
+  f.initialize = ns => { nodes = ns; };
+  return f;
+}
 function webSize() {
   if (Graph) Graph.width(innerWidth).height(innerHeight);
 }
@@ -2504,7 +2557,7 @@ addEventListener('resize', () => { if (view === 'web') webSize(); });
 
 async function renderWeb(focusId) {
   if (!entries.length) {
-    $('#webMsg').textContent = 'Nothing here yet. Type something confusing below and it becomes the first word of the web.';
+    $('#webMsg').textContent = 'Nothing here yet. Type something confusing below to start the web.';
     if (Graph) Graph.graphData(webData = { nodes: [], links: [] });
     $('#webCard').hidden = true;
     return;
@@ -2527,14 +2580,16 @@ async function renderWeb(focusId) {
       .linkDirectionalParticleWidth(1.6)
       .linkDirectionalParticleColor(() => NEON)
       .cooldownTicks(150)
-      .onEngineStop(() => { if (webFit) { webFit = false; Graph.zoomToFit(900, 60); } })
+      .onEngineStop(() => { if (webFit) { webFit = false; Graph.zoomToFit(900, 30); } })
       .onNodeClick(n => selectWebNode(n, true))
-      .onBackgroundClick(() => selectWebNode(null));
-    Graph.d3Force('charge').strength(-140);
-    Graph.d3Force('link').distance(45);
+      .onBackgroundClick(() => { if (webSel) { selectWebNode(null); Graph.zoomToFit(900, 30); } });
+    Graph.d3Force('charge').strength(-45).distanceMax(160);
+    Graph.d3Force('link').distance(24);
+    Graph.d3Force('gravity', gravity(0.06)); // pulls loose logs in so nothing drifts off
     const c = Graph.controls();
-    c.autoRotate = true; c.autoRotateSpeed = 0.5;
-    el.addEventListener('pointerdown', () => { c.autoRotate = false; });
+    c.autoRotate = true; c.autoRotateSpeed = 1.6;
+    // keep spinning even after someone drags or zooms
+    c.addEventListener('end', () => { c.autoRotate = true; });
   }
   webSize();
   Graph.resumeAnimation();
@@ -2546,7 +2601,7 @@ async function renderWeb(focusId) {
     setTimeout(() => { const n = webData.nodes.find(x => x.id === 'L:' + focusId); if (n && view === 'web') selectWebNode(n, true); }, 900);
     return;
   }
-  setTimeout(() => { if (webFit && view === 'web') { webFit = false; Graph.zoomToFit(900, 60); } }, 1800);
+  setTimeout(() => { if (webFit && view === 'web') { webFit = false; Graph.zoomToFit(900, 30); } }, 1800);
   if (webSel) {
     const again = webData.nodes.find(n => n.id === webSel.id);
     again ? selectWebNode(again, false) : selectWebNode(null);
@@ -2575,9 +2630,8 @@ function selectWebNode(n, fly) {
       }
     }
     if (fly && n.x !== undefined) {
-      const dist = n.type === 'log' ? 120 : 170, r = 1 + dist / (Math.hypot(n.x, n.y, n.z) || 1);
+      const dist = n.type === 'log' ? 90 : 120, r = 1 + dist / (Math.hypot(n.x, n.y, n.z) || 1);
       Graph.cameraPosition({ x: n.x * r, y: n.y * r, z: n.z * r }, n, 1100);
-      Graph.controls().autoRotate = false;
     }
   }
   refreshWebStyle();
@@ -2594,7 +2648,7 @@ function renderWebCard() {
       <p class="text">${esc(displayText(e))}</p>
       ${metaLine(e) ? `<p class="meta">${esc(metaLine(e))}</p>` : ''}
       ${cloud.on && e.authorName ? `<p class="meta">Added by ${esc(e.authorUid === cloud.user?.uid ? 'you' : e.authorName)}</p>` : ''}
-      ${hubs.length ? `<div class="links">${hubs.map(h => `<span title="${esc(h.dim.label)}">${esc(h.label)}</span>`).join('')}</div>` : '<p class="meta">Not linked to anything yet. A floating mystery.</p>'}
+      ${hubs.length ? `<p class="meta" style="margin:0">Linked by</p><div class="links">${hubs.map(h => `<span title="${esc(h.dim.label)}">${esc(h.label)}</span>`).join('')}</div>` : '<p class="meta">Not linked to anything yet. A floating mystery.</p>'}
       <div class="row">
         <button class="btn primary" data-wact="mob" data-id="${e.id}">Mobilize</button>
         <button class="btn ghost" data-wact="text" data-id="${e.id}">Text</button>
@@ -2612,7 +2666,7 @@ function renderWebCard() {
 $('#webCard').onclick = ev => {
   const b = ev.target.closest('[data-wact]'); if (!b) return;
   const e = entries.find(x => x.id === b.dataset.id);
-  if (b.dataset.wact === 'close') selectWebNode(null);
+  if (b.dataset.wact === 'close') { selectWebNode(null); Graph.zoomToFit(900, 30); }
   if (b.dataset.wact === 'mob' && e) { studio.entryId = e.id; show('mobilize'); }
   if (b.dataset.wact === 'text' && e) openSend(e);
   if (b.dataset.wact === 'edit' && e) openDialog(e);
@@ -2625,12 +2679,12 @@ $('#quickForm').onsubmit = ev => {
   ev.preventDefault();
   const text = $('#quickText').value.trim();
   if (!text) return;
-  const data = { kind: /^["“]/.test(text) ? 'quote' : 'situation', text, who: '', where: '', date: today(), context: '', wonder: '', reasons: [] };
+  const data = { kind: 'quote', text: text.replace(/^["“]|["”]$/g, ''), who: '', where: '', date: today(), context: '', wonder: '', reasons: [] };
   $('#quickText').value = '';
   saveLog(data, null).then(fresh => {
-    $('#quickHint').textContent = 'Added to the web.';
-    setTimeout(() => { $('#quickHint').textContent = ''; }, 2500);
-    if (fresh) { if (!cloud.on) renderWeb(fresh.id); else webFocus = fresh.id; afterNewLog(fresh); }
+    if (!fresh) return;
+    if (!cloud.on) renderWeb(fresh.id); else webFocus = fresh.id;
+    openDialog(fresh, true);
   }).catch(err => toast('Couldn’t save that: ' + (err.message || err)));
 };
 let webFocus = null;
