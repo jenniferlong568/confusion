@@ -2515,25 +2515,44 @@ function wrapWords(text, width, maxLines) {
 // A glowing neon word, drawn on a canvas and floated in 3D as a sprite.
 function neonLabel(n) {
   const log = n.type === 'log';
-  const lines = log ? wrapWords(displayText(n.e), 26, 3) : [n.label];
-  const px = 64, lh = px * 1.2, pad = px * 0.6;
   const c = document.createElement('canvas'), ctx = c.getContext('2d');
-  const font = `${log ? 600 : 700} ${px}px Inter, system-ui, sans-serif`;
-  ctx.font = font;
-  c.width = Math.ceil(Math.max(...lines.map(l => ctx.measureText(l).width)) + pad * 2);
-  c.height = Math.ceil(lines.length * lh + pad * 2);
-  ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.shadowColor = NEON;
-  for (const [blur, fill] of [[px * 0.5, NEON], [px * 0.18, log ? '#d9fbff' : NEON]]) {
-    ctx.shadowBlur = blur; ctx.fillStyle = fill;
-    lines.forEach((l, i) => ctx.fillText(l, c.width / 2, pad + lh * (i + 0.5)));
+  let h;
+  if (log) {
+    // the log itself: bright, glowing words
+    const lines = wrapWords(displayText(n.e), 24, 3);
+    const px = 64, lh = px * 1.22, pad = px * 0.5;
+    const font = `600 ${px}px Inter, system-ui, sans-serif`;
+    ctx.font = font;
+    c.width = Math.ceil(Math.max(...lines.map(l => ctx.measureText(l).width)) + pad * 2);
+    c.height = Math.ceil(lines.length * lh + pad * 2);
+    ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = NEON;
+    for (const [blur, fill] of [[px * 0.35, NEON], [px * 0.08, '#f2feff']]) {
+      ctx.shadowBlur = blur; ctx.fillStyle = fill;
+      lines.forEach((l, i) => ctx.fillText(l, c.width / 2, pad + lh * (i + 0.5)));
+    }
+    h = 8 * (c.height / (lh + pad * 2));
+  } else {
+    // what links them: an outlined tag, so it reads differently from a log
+    const text = n.label.toUpperCase(), px = 46, padX = px * 0.7, bh = px * 1.9, m = 14;
+    const font = `700 ${px}px Inter, system-ui, sans-serif`;
+    ctx.font = font;
+    const tw = ctx.measureText(text).width + px * 0.08 * text.length;
+    c.width = Math.ceil(tw + padX * 2 + m * 2); c.height = Math.ceil(bh + m * 2);
+    ctx.font = font; ctx.letterSpacing = `${px * 0.08}px`;
+    ctx.beginPath(); ctx.roundRect(m, m, c.width - m * 2, bh, bh / 2);
+    ctx.fillStyle = 'rgba(0,18,26,.92)'; ctx.fill();
+    ctx.shadowColor = NEON; ctx.shadowBlur = 10; ctx.lineWidth = 4; ctx.strokeStyle = NEON; ctx.stroke();
+    ctx.shadowBlur = 0; ctx.fillStyle = NEON; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, c.width / 2, c.height / 2 + 2);
+    h = 5 + Math.min(n.logs.length, 6) * 0.3;
   }
   const tex = new THREE.CanvasTexture(c);
   if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
   tex.minFilter = THREE.LinearFilter;
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-  const h = (log ? 6 : 4.2 + Math.min(n.logs.length, 6) * 0.5) * (c.height / (lh + pad * 2));
   sprite.scale.set(h * c.width / c.height, h, 1);
+  sprite.renderOrder = log ? 2 : 1;
   n.__sprite = sprite;
   return sprite;
 }
@@ -2566,21 +2585,21 @@ async function renderWeb(focusId) {
       .nodeLabel(nodeTip)
       .nodeThreeObject(neonLabel)
       .nodeVal(n => n.type === 'log' ? 6 : 3)
-      .linkColor(() => NEON)
-      .linkOpacity(0.22)
-      .linkWidth(l => webSel && webNeighbors.has(linkEnd(l.source)) && webNeighbors.has(linkEnd(l.target)) ? 1.2 : 0)
+      .linkOpacity(0.45)
+      .linkColor(l => !webSel || (webNeighbors.has(linkEnd(l.source)) && webNeighbors.has(linkEnd(l.target))) ? NEON : '#0a2a36')
+      .linkWidth(l => webSel && webNeighbors.has(linkEnd(l.source)) && webNeighbors.has(linkEnd(l.target)) ? 1.2 : 0.35)
       .linkDirectionalParticles(l => webSel && webNeighbors.has(linkEnd(l.source)) && webNeighbors.has(linkEnd(l.target)) ? 3 : 0)
       .linkDirectionalParticleWidth(1.6)
       .linkDirectionalParticleColor(() => NEON)
       .cooldownTicks(150)
-      .onEngineStop(() => { if (webFit) { webFit = false; Graph.zoomToFit(900, 30); } })
+      .onEngineStop(() => { if (webFit) { webFit = false; Graph.zoomToFit(900, 40); } })
       .onNodeClick(n => selectWebNode(n, true))
-      .onBackgroundClick(() => { if (webSel) { selectWebNode(null); Graph.zoomToFit(900, 30); } });
-    Graph.d3Force('charge').strength(-45).distanceMax(160);
-    Graph.d3Force('link').distance(24);
+      .onBackgroundClick(() => { if (webSel) { selectWebNode(null); Graph.zoomToFit(900, 40); } });
+    Graph.d3Force('charge').strength(-115).distanceMax(200);
+    Graph.d3Force('link').distance(34);
     Graph.d3Force('gravity', gravity(0.06)); // pulls loose logs in so nothing drifts off
     const c = Graph.controls();
-    c.autoRotate = true; c.autoRotateSpeed = 1.6;
+    c.autoRotate = true; c.autoRotateSpeed = 0.9;
     // keep spinning even after someone drags or zooms
     c.addEventListener('end', () => { c.autoRotate = true; });
   }
@@ -2594,7 +2613,7 @@ async function renderWeb(focusId) {
     setTimeout(() => { const n = webData.nodes.find(x => x.id === 'L:' + focusId); if (n && view === 'web') selectWebNode(n, true); }, 900);
     return;
   }
-  setTimeout(() => { if (webFit && view === 'web') { webFit = false; Graph.zoomToFit(900, 30); } }, 1800);
+  setTimeout(() => { if (webFit && view === 'web') { webFit = false; Graph.zoomToFit(900, 40); } }, 1800);
   if (webSel) {
     const again = webData.nodes.find(n => n.id === webSel.id);
     again ? selectWebNode(again, false) : selectWebNode(null);
@@ -2602,8 +2621,8 @@ async function renderWeb(focusId) {
 }
 function refreshWebStyle() {
   if (!Graph) return;
-  for (const n of webData.nodes) if (n.__sprite) n.__sprite.material.opacity = !webSel || webNeighbors.has(n.id) ? 1 : 0.12;
-  ['linkWidth', 'linkDirectionalParticles'].forEach(k => Graph[k](Graph[k]()));
+  for (const n of webData.nodes) if (n.__sprite) n.__sprite.material.opacity = !webSel || webNeighbors.has(n.id) ? 1 : 0.08;
+  ['linkColor', 'linkWidth', 'linkDirectionalParticles'].forEach(k => Graph[k](Graph[k]()));
 }
 function selectWebNode(n, fly) {
   webSel = n;
@@ -2659,7 +2678,7 @@ function renderWebCard() {
 $('#webCard').onclick = ev => {
   const b = ev.target.closest('[data-wact]'); if (!b) return;
   const e = entries.find(x => x.id === b.dataset.id);
-  if (b.dataset.wact === 'close') { selectWebNode(null); Graph.zoomToFit(900, 30); }
+  if (b.dataset.wact === 'close') { selectWebNode(null); Graph.zoomToFit(900, 40); }
   if (b.dataset.wact === 'mob' && e) { studio.entryId = e.id; show('mobilize'); }
   if (b.dataset.wact === 'text' && e) openSend(e);
   if (b.dataset.wact === 'edit' && e) openDialog(e);
