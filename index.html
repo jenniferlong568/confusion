@@ -2525,6 +2525,9 @@ function neonLabel(n) {
     ctx.font = font;
     c.width = Math.ceil(Math.max(...lines.map(l => ctx.measureText(l).width)) + pad * 2);
     c.height = Math.ceil(lines.length * lh + pad * 2);
+    // a black backing card hides any thread that passes behind the words
+    ctx.beginPath(); ctx.roundRect(pad * 0.3, pad * 0.3, c.width - pad * 0.6, c.height - pad * 0.6, px * 0.35);
+    ctx.fillStyle = '#000'; ctx.fill();
     ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.shadowColor = NEON;
     for (const [blur, fill] of [[px * 0.35, NEON], [px * 0.08, '#f2feff']]) {
@@ -2550,9 +2553,9 @@ function neonLabel(n) {
   const tex = new THREE.CanvasTexture(c);
   if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
   tex.minFilter = THREE.LinearFilter;
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }));
   sprite.scale.set(h * c.width / c.height, h, 1);
-  sprite.renderOrder = log ? 2 : 1;
+  sprite.renderOrder = log ? 30 : 20; // after the threads (the library draws those at 10)
   n.__sprite = sprite;
   return sprite;
 }
@@ -2588,9 +2591,6 @@ async function renderWeb(focusId) {
       .linkOpacity(0.45)
       .linkColor(l => !webSel || (webNeighbors.has(linkEnd(l.source)) && webNeighbors.has(linkEnd(l.target))) ? NEON : '#0a2a36')
       .linkWidth(l => webSel && webNeighbors.has(linkEnd(l.source)) && webNeighbors.has(linkEnd(l.target)) ? 1.2 : 0.35)
-      .linkDirectionalParticles(l => webSel && webNeighbors.has(linkEnd(l.source)) && webNeighbors.has(linkEnd(l.target)) ? 3 : 0)
-      .linkDirectionalParticleWidth(1.6)
-      .linkDirectionalParticleColor(() => NEON)
       .cooldownTicks(150)
       .onEngineStop(() => { if (webFit) { webFit = false; Graph.zoomToFit(900, 40); } })
       .onNodeClick(n => selectWebNode(n, true))
@@ -2622,7 +2622,7 @@ async function renderWeb(focusId) {
 function refreshWebStyle() {
   if (!Graph) return;
   for (const n of webData.nodes) if (n.__sprite) n.__sprite.material.opacity = !webSel || webNeighbors.has(n.id) ? 1 : 0.08;
-  ['linkColor', 'linkWidth', 'linkDirectionalParticles'].forEach(k => Graph[k](Graph[k]()));
+  ['linkColor', 'linkWidth'].forEach(k => Graph[k](Graph[k]()));
 }
 function selectWebNode(n, fly) {
   webSel = n;
