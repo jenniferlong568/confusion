@@ -1,12 +1,12 @@
 {
   "name": "Fun Log",
   "short_name": "Fun Log",
-  "description": "Quick shared notes for the fun and confusing moments.",
+  "description": "Quick shared quotes for the fun and confusing moments.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#f8f4ec",
+  "theme_color": "#fffdf9",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
