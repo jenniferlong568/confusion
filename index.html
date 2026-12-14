@@ -360,8 +360,8 @@
   .pl-hero .sub { margin: 0; color: var(--muted); font-size: 15px; }
   .pl-hero .row { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
   .tracks { max-width: 900px; }
-  .tr { display: grid; grid-template-columns: 34px minmax(0, 1fr) 180px 90px 36px; gap: 12px; align-items: center; padding: 10px 8px; border-radius: 6px; cursor: pointer; }
-  .tracks.in-pl .tr { grid-template-columns: 34px minmax(0, 1fr) 90px 36px; }
+  .tr { display: grid; grid-template-columns: 34px minmax(0, 1fr) 180px 36px; gap: 12px; align-items: center; padding: 10px 8px; border-radius: 6px; cursor: pointer; }
+  .tracks.in-pl .tr { grid-template-columns: 34px minmax(0, 1fr) 36px; }
   .tracks.in-pl .tr .pls { display: none; }
   .tr:hover { background: #f5f5f5; }
   .tr.head { cursor: default; font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--line); border-radius: 0; margin-bottom: 4px; }
@@ -1067,9 +1067,9 @@ const today = () => new Date().toISOString().slice(0, 10);
 const uid = () => Math.random().toString(36).slice(2, 10);
 
 const SAMPLES = [
-  { kind: 'quote', text: 'I don’t trust stairs. They’re always up to something.', who: 'Man at the bus stop', where: 'Bus stop on 5th', date: today(), context: 'He said it to nobody in particular, then got on the wrong bus.', reasons: ['Funny', 'Overheard'], wonder: 'Was he okay? Where was he going?' },
-  { kind: 'situation', text: 'A woman was walking a cat on a leash, and the cat was clearly the one in charge.', who: '', where: 'The park', date: today(), context: 'Sunday afternoon, everyone pretending not to stare.', reasons: ['Absurd'], wonder: 'How do you train a cat to do that?' },
-  { kind: 'quote', text: 'Never put your feelings in the freezer.', who: 'My grandmother', where: 'Her kitchen', date: today(), context: 'We were making soup. Nobody had mentioned feelings.', reasons: ['Profound', 'Out of context'], wonder: 'What happened in that freezer?' },
+  { kind: 'quote', text: 'I don’t trust stairs. They’re always up to something.', who: 'Man at the bus stop', where: 'Bus stop on 5th', date: '', context: 'He said it to nobody in particular, then got on the wrong bus.', reasons: ['Funny', 'Overheard'], wonder: 'Was he okay? Where was he going?' },
+  { kind: 'situation', text: 'A woman was walking a cat on a leash, and the cat was clearly the one in charge.', who: '', where: 'The park', date: '', context: 'Sunday afternoon, everyone pretending not to stare.', reasons: ['Absurd'], wonder: 'How do you train a cat to do that?' },
+  { kind: 'quote', text: 'Never put your feelings in the freezer.', who: 'My grandmother', where: 'Her kitchen', date: '', context: 'We were making soup. Nobody had mentioned feelings.', reasons: ['Profound', 'Out of context'], wonder: 'What happened in that freezer?' },
 ];
 
 // Folders a quote is in. Older quotes stored a single `folder`.
@@ -1221,7 +1221,7 @@ function renderFolders() {
       <h2>${esc(currentFolder ? plName(currentFolder) : 'All quotes')}</h2>
       <p class="sub">${n} quote${n === 1 ? '' : 's'}${!currentFolder && total ? ` · ${total} folder${total === 1 ? '' : 's'}` : ''}${shp ? ` · ${people.length} ${people.length === 1 ? 'person' : 'people'}: ${esc(people.join(', '))}` : ''}</p>
       ${shp ? `<div class="row"><button type="button" class="btn primary" data-fact="invite">Invite people</button>${owner ? `<button type="button" class="btn" data-fact="rename">Rename</button><button type="button" class="btn ghost" data-fact="delete">Delete folder</button>` : `<button type="button" class="btn ghost" data-fact="leave">Leave</button>`}</div>`
-        : currentFolder ? `<div class="row"><button type="button" class="btn" data-fact="rename">Rename</button><button type="button" class="btn ghost" data-fact="delete">Delete folder</button></div>` : ''}
+        : currentFolder ? `<div class="row"><button type="button" class="btn primary" data-fact="share">👥 Share with a group</button><button type="button" class="btn" data-fact="rename">Rename</button><button type="button" class="btn ghost" data-fact="delete">Delete folder</button></div>` : ''}
     </div>`;
   $('#quickText').placeholder = currentFolder ? `Add a quote to ${plName(currentFolder)}…` : (matchMedia('(max-width: 520px)').matches ? 'Add a new quote…' : 'Add a new quote… type it and press Enter');
   $('#plHero').style.setProperty('--hero', currentFolder ? coverColors(currentFolder)[0] : '#e6cfa8');
@@ -1260,6 +1260,34 @@ $('#pldlg').addEventListener('close', async () => {
   if (!savedFolders.includes(name)) savedFolders.push(name);
   currentFolder = name; saveFolders(); renderList(); $('#quickText').focus();
 });
+// Turn a private folder into a shared one: its quotes move into the shared folder.
+async function shareFolder(name) {
+  if (!cloud.on) {
+    renderAccount('Sign in to share a folder with a group.');
+    $('#adlg').showModal();
+    return;
+  }
+  const list = entries.filter(e => !e.sharedPl && foldersOf(e).includes(name));
+  if (!confirm(`Share “${name}” with a group?\n\n${list.length ? `Its ${list.length} quote${list.length === 1 ? '' : 's'} will move into the shared folder. ` : ''}You’ll get an invite link, and everyone who joins can see the folder and add quotes to it. Your other folders stay private.`)) return;
+  try {
+    const me = authorFields(), ref = cloud.db.collection('playlists').doc();
+    await ref.set({ name, owner: me.authorUid, members: [me.authorUid], memberNames: { [me.authorUid]: me.authorName }, created: Date.now() });
+    for (let i = 0; i < list.length; i += 200) {
+      const b = cloud.db.batch();
+      for (const e of list.slice(i, i + 200)) {
+        const { id, folders, sharedPl, authorUid, authorName, authorPhoto, ...rest } = e;
+        b.set(ref.collection('notes').doc(), { ...rest, ...me, created: e.created || Date.now() });
+        const left = foldersOf(e).filter(f => f !== name);
+        if (left.length) b.update(noteRef(e), { folders: left }); else b.delete(noteRef(e));
+      }
+      await b.commit();
+    }
+    savedFolders = savedFolders.filter(f => f !== name);
+    currentFolder = 'shared:' + ref.id; saveFolders(); renderList();
+    toast(`“${name}” is shared now. Send the invite link to your group.`);
+    invite(ref.id, name);
+  } catch (err) { toast('Couldn’t share that folder: ' + (err.message || err)); }
+}
 async function invite(id, name) {
   const url = SITE.split('#')[0] + '#join=' + id;
   const text = `Join my “${name}” folder on Fun Log`;
@@ -1276,6 +1304,7 @@ $('#plHero').onclick = async ev => {
   const act = ev.target.closest('button[data-fact]')?.dataset.fact; if (!act) return;
   const old = currentFolder;
   if (isShared(old)) return sharedAction(act, cloud.shared[sharedId(old)]);
+  if (act === 'share') return shareFolder(old);
   if (act === 'rename') {
     const name = (prompt('Rename this folder:', old) || '').trim().slice(0, 40);
     if (!name || name === old) return;
@@ -1329,7 +1358,7 @@ function renderList() {
     list.innerHTML = `<div class="empty"><strong>${q ? 'No matches' : currentFolder ? `Nothing in ${esc(currentFolder)} yet` : 'No quotes yet'}</strong>${q ? 'Try a different word.' : 'Type something in the box above and press Enter.'}</div>`;
     return;
   }
-  list.innerHTML = `<div class="tr head"><span class="n">#</span><span>Quote</span><span class="pls">Folders</span><span class="added">Added</span><span></span></div>` +
+  list.innerHTML = `<div class="tr head"><span class="n">#</span><span>Quote</span><span class="pls">Folders</span><span></span></div>` +
     items.map((e, i) => {
       const open = openRow === e.id;
       const kindMeta = [e.kind, metaLine(e)].filter(Boolean).join(' · ');
@@ -1337,7 +1366,6 @@ function renderList() {
       <span class="n">${i + 1}</span>
       <div class="t"><p class="text">${esc(displayText(e))}</p><p class="meta">${esc(kindMeta)}</p></div>
       <span class="pls">${esc(plLabels(e).join(', '))}${e.sharedPl ? ' 👥' : ''}</span>
-      <span class="added">${esc(fmtAdded(e.created))}</span>
       <button class="more" data-act="menu" data-id="${e.id}" aria-label="More options">⋯</button>
       ${open ? `<div class="tr-detail">
         ${e.context ? `<p>${esc(e.context)}</p>` : ''}
