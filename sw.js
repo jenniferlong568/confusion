@@ -1,5 +1,5 @@
 // Keeps the app opening offline. Pages load fresh when online, cached copy when not.
-const CACHE = 'confusion-v1';
+const CACHE = 'funlog-v2';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

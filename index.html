@@ -6,15 +6,16 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta property="og:image" content="icon-512.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Confusion">
+<meta name="apple-mobile-web-app-title" content="Fun Log">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta property="og:title" content="Something confusing happened 🤔">
-<meta property="og:description" content="Made with Confusion Log.">
+<meta property="og:description" content="Made with Fun Log.">
 <meta name="description" content="Log the confusing moments, then turn them into something you can send.">
-<title>Confusion Log</title>
+<title>Fun Log</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,500&family=Space+Mono:wght@400;700&family=Caveat:wght@600&family=Bebas+Neue&family=Fraunces:wght@600&family=Archivo+Black&family=Lora:ital,wght@0,400;0,700;1,400&family=Pacifico&family=Permanent+Marker&family=Abril+Fatface&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
@@ -452,6 +453,14 @@
   .dlg-head, .dlg-foot { border-color: var(--line); }
   .empty { border: 1px dashed var(--blue-200); background: var(--soft); border-radius: 20px; }
   #toast { background: var(--ink) !important; color: #fff !important; border: 0 !important; border-radius: 999px !important; padding: 12px 20px !important; }
+  .cover.all { overflow: hidden; padding: 0; }
+  .cover.all img { width: 100%; height: 100%; display: block; }
+  .cover.shared { position: relative; background: linear-gradient(145deg, #f3e6d3, #e2cdb0); }
+  .cover.shared i { position: absolute; right: -4px; bottom: -4px; font-style: normal; font-size: 13px; background: #fff; border-radius: 50%; width: 20px; height: 20px; display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  .pl-hero .cover.shared i { width: 34px; height: 34px; font-size: 20px; right: -8px; bottom: -8px; }
+  .btn.account { border-radius: 999px; background: #fff; }
+  .brand-logo { width: 38px; height: 38px; border-radius: 11px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .brand h1 { font-size: 20px !important; }
   .fab {
     position: fixed; right: max(22px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); z-index: 40;
     width: 72px; height: 72px; border-radius: 50%; border: 0; cursor: pointer;
@@ -479,7 +488,7 @@
 
 <header>
   <div class="bar">
-    <div class="brand" id="brand"><h1>Confusion Log</h1></div>
+    <div class="brand" id="brand"><img class="brand-logo" src="icon.svg" alt="" width="38" height="38"><h1>Fun Log</h1></div>
     <nav>
       <button data-view="log" class="active">Notes</button>
       <button data-view="mobilize">Mobilize</button>
@@ -781,7 +790,7 @@
         <label class="f"><span><span id="dateLabel">When?</span> <span class="hint">optional</span></span> <input id="fDate" type="date"></label>
       </div>
       <label class="f"><span id="whereLabel">Where?</span> <input id="fWhere"></label>
-      <div class="f" style="display:grid; gap:6px; font-size:13px; font-weight:600">Playlists <span class="hint" style="font-weight:400">optional, pick any</span>
+      <div class="f" id="plPickWrap" style="display:grid; gap:6px; font-size:13px; font-weight:600">Playlists <span class="hint" style="font-weight:400">optional, pick any</span>
         <div class="pick" id="plPick"></div>
       </div>
       <label class="f"><span id="ctxLabel">Context</span>
@@ -803,10 +812,23 @@
 
 <button class="fab" id="newBtn" aria-label="Add a note" title="Add a note">+</button>
 
+<dialog id="pldlg">
+  <form method="dialog">
+    <div class="dlg-head"><h3>New playlist</h3><button class="btn ghost" value="cancel" formnovalidate>✕</button></div>
+    <div class="dlg-body">
+      <label class="f">Name <input id="plName" maxlength="40" placeholder="Work friends, Book club, Family…" required></label>
+      <label class="check" id="plSharedWrap" style="display:flex; gap:10px; align-items:flex-start; font-size:15px">
+        <input type="checkbox" id="plShared" style="margin-top:4px"> <span><strong>Share it with others</strong><br><span class="hint" id="plSharedNote"></span></span>
+      </label>
+    </div>
+    <div class="dlg-foot"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="save">Create</button></div>
+  </form>
+</dialog>
+
 <!-- ===================== ACCOUNT DIALOG ===================== -->
 <dialog id="adlg">
   <form method="dialog">
-    <div class="dlg-head"><h3>Confusion Log</h3><button class="btn ghost" value="cancel">✕</button></div>
+    <div class="dlg-head"><h3>Fun Log</h3><button class="btn ghost" value="cancel">✕</button></div>
     <div class="dlg-body" id="acctBody"></div>
     <div class="dlg-foot"><button class="btn primary" value="done">Done</button></div>
   </form>
@@ -941,7 +963,7 @@ let entries = loadEntries();
 const cloud = { ready: false, on: false, user: null, db: null, unsub: null };
 let saveOk = true;
 function persist() {
-  if (cloud.on) return;
+  if (cloud.on) { renderSaveState(); return; }
   try {
     const json = JSON.stringify(entries);
     localStorage.setItem(KEY, json);
@@ -955,7 +977,7 @@ function renderSaveState() {
   const el = document.getElementById('saveState'); if (!el) return;
   el.classList.toggle('bad', !saveOk);
   const n = entries.length;
-  el.innerHTML = cloud.on ? `✓ Synced to the shared notes`
+  el.innerHTML = cloud.on ? `✓ Saved to your account${cloud.user?.email ? `<br>${esc(cloud.user.email)}` : ''}<br>Your notes show up wherever you sign in.`
     : !saveOk ? `⚠ Not saved. Tap “Back up (export)” below now.`
     : `✓ ${n} note${n === 1 ? '' : 's'} saved on this device` +
       (location.protocol === 'file:' ? `<br>Opened from a file: these notes stay separate from the website’s.` : `<br>Each browser and the home-screen app keep their own copy.`);
@@ -967,10 +989,19 @@ try { navigator.storage?.persist?.(); } catch {}
 const FKEY = 'love-and-confusion.folders', CURKEY = 'love-and-confusion.folder';
 let savedFolders = (() => { try { return JSON.parse(localStorage.getItem(FKEY) || '[]'); } catch { return []; } })();
 let currentFolder = localStorage.getItem(CURKEY) || '';
-function saveFolders() { try { localStorage.setItem(FKEY, JSON.stringify(savedFolders)); localStorage.setItem(CURKEY, currentFolder); } catch {} }
+function saveFolders() {
+  try { if (!cloud.on) localStorage.setItem(FKEY, JSON.stringify(savedFolders)); localStorage.setItem(CURKEY, currentFolder); } catch {}
+  if (cloud.on) cloud.db.doc('users/' + cloud.user.uid).set({ playlists: savedFolders }, { merge: true }).catch(err => toast('Couldn’t save playlists: ' + err.message));
+}
+// Shared playlists are keyed "shared:<id>"; private ones by their name.
+const isShared = f => typeof f === 'string' && f.startsWith('shared:');
+const sharedId = f => f.slice(7);
+const plName = f => isShared(f) ? (cloud.shared[sharedId(f)]?.name || 'Shared playlist') : f;
+const sharedKeys = () => Object.values(cloud.shared).sort((a, b) => a.name.localeCompare(b.name)).map(p => 'shared:' + p.id);
+const plLabels = e => e.sharedPl ? [plName('shared:' + e.sharedPl)] : foldersOf(e);
 function allFolders() {
   const set = new Set(savedFolders);
-  entries.forEach(e => foldersOf(e).forEach(f => set.add(f)));
+  entries.forEach(e => !e.sharedPl && foldersOf(e).forEach(f => set.add(f)));
   return [...set].sort((a, b) => a.localeCompare(b));
 }
 
@@ -1036,26 +1067,32 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.da
    Log view
    ========================================================= */
 const canEdit = e => !cloud.on || e.authorUid === cloud.user?.uid;
-const inPl = (e, f) => !f || foldersOf(e).includes(f);
+const inPl = (e, f) => !f || (isShared(f) ? e.sharedPl === sharedId(f) : !e.sharedPl && foldersOf(e).includes(f));
 const plCount = f => entries.filter(e => inPl(e, f)).length;
-const initial = f => (f.trim()[0] || '?').toUpperCase();
+const initial = f => (plName(f).trim()[0] || '?').toUpperCase();
 function renderFolders() {
-  const fs = allFolders();
-  if (currentFolder && !fs.includes(currentFolder)) currentFolder = '';
-  const item = (v, name, cover) => `<button type="button" class="pl-item${v === currentFolder ? ' on' : ''}" data-folder="${esc(v)}">
-      ${cover}<span class="txt"><span class="nm">${esc(name)}</span><span class="sb">${v ? 'Playlist' : 'Everything'} · ${plCount(v)}</span></span></button>`;
-  $('#plList').innerHTML = item('', 'All notes', '<span class="cover all">∗</span>') +
-    fs.map(f => item(f, f, `<span class="cover">${esc(initial(f))}</span>`)).join('');
-  const n = plCount(currentFolder);
+  const fs = allFolders(), sh = sharedKeys();
+  if (currentFolder && !fs.includes(currentFolder) && !(isShared(currentFolder) && (sh.includes(currentFolder) || (cloud.on && !cloud.sharedLoaded)))) currentFolder = '';
+  if (isShared(currentFolder) && !cloud.on) currentFolder = '';
+  const item = (v, cover, sub) => `<button type="button" class="pl-item${v === currentFolder ? ' on' : ''}" data-folder="${esc(v)}">
+      ${cover}<span class="txt"><span class="nm">${esc(v ? plName(v) : 'All notes')}</span><span class="sb">${sub} · ${plCount(v)}</span></span></button>`;
+  $('#plList').innerHTML = item('', '<span class="cover all"><img src="icon.svg" alt=""></span>', 'Everything') +
+    fs.map(f => item(f, `<span class="cover">${esc(initial(f))}</span>`, 'Playlist')).join('') +
+    sh.map(f => item(f, `<span class="cover shared">${esc(initial(f))}<i>👥</i></span>`, 'Shared')).join('');
+  const n = plCount(currentFolder), shp = isShared(currentFolder) ? cloud.shared[sharedId(currentFolder)] : null;
+  const owner = shp && shp.owner === cloud.user?.uid;
+  const people = shp ? Object.values(shp.memberNames || {}) : [];
+  const total = fs.length + sh.length;
   $('#plHero').innerHTML = `
-    <span class="cover${currentFolder ? '' : ' all'}">${currentFolder ? esc(initial(currentFolder)) : '∗'}</span>
+    <span class="cover${currentFolder ? (shp ? ' shared' : '') : ' all'}">${currentFolder ? esc(initial(currentFolder)) + (shp ? '<i>👥</i>' : '') : '<img src="icon.svg" alt="">'}</span>
     <div>
-      <p class="lbl">${currentFolder ? 'Playlist' : cloud.on ? 'Shared notes' : 'Your library'}</p>
-      <h2>${esc(currentFolder || 'All notes')}</h2>
-      <p class="sub">${n} note${n === 1 ? '' : 's'}${!currentFolder && fs.length ? ` · ${fs.length} playlist${fs.length === 1 ? '' : 's'}` : ''}</p>
-      ${currentFolder ? `<div class="row"><button type="button" class="btn" data-fact="rename">Rename</button><button type="button" class="btn ghost" data-fact="delete">Delete playlist</button></div>` : ''}
+      <p class="lbl">${shp ? 'Shared playlist' : currentFolder ? 'Playlist' : 'Your library'}</p>
+      <h2>${esc(currentFolder ? plName(currentFolder) : 'All notes')}</h2>
+      <p class="sub">${n} note${n === 1 ? '' : 's'}${!currentFolder && total ? ` · ${total} playlist${total === 1 ? '' : 's'}` : ''}${shp ? ` · ${people.length} ${people.length === 1 ? 'person' : 'people'}: ${esc(people.join(', '))}` : ''}</p>
+      ${shp ? `<div class="row"><button type="button" class="btn primary" data-fact="invite">Invite people</button>${owner ? `<button type="button" class="btn" data-fact="rename">Rename</button><button type="button" class="btn ghost" data-fact="delete">Delete playlist</button>` : `<button type="button" class="btn ghost" data-fact="leave">Leave</button>`}</div>`
+        : currentFolder ? `<div class="row"><button type="button" class="btn" data-fact="rename">Rename</button><button type="button" class="btn ghost" data-fact="delete">Delete playlist</button></div>` : ''}
     </div>`;
-  $('#quickText').placeholder = currentFolder ? `Add a note to ${currentFolder}…` : (matchMedia('(max-width: 520px)').matches ? 'What confused you?' : 'What confused you? Type it and press Enter');
+  $('#quickText').placeholder = currentFolder ? `Add a note to ${plName(currentFolder)}…` : (matchMedia('(max-width: 520px)').matches ? 'What happened?' : 'What happened? Type it and press Enter');
   renderSaveState();
 }
 function newPlaylist() {
@@ -1065,7 +1102,39 @@ function newPlaylist() {
   saveFolders();
   return name;
 }
-$('#newPlBtn').onclick = () => { const n = newPlaylist(); if (n) { currentFolder = n; saveFolders(); renderList(); $('#quickText').focus(); } };
+$('#newPlBtn').onclick = () => openNewPlaylist();
+function openNewPlaylist() {
+  $('#plName').value = '';
+  $('#plSharedWrap').hidden = false;
+  $('#plShared').checked = false;
+  $('#plSharedNote').textContent = cloud.on ? 'Everyone you invite can read it and add notes. Your other notes stay private.' : 'Sign in first to share playlists. Without signing in, playlists stay on this device.';
+  $('#plShared').disabled = !cloud.on;
+  $('#pldlg').showModal();
+  setTimeout(() => $('#plName').focus(), 50);
+}
+$('#pldlg').addEventListener('close', async () => {
+  if ($('#pldlg').returnValue !== 'save') return;
+  const name = $('#plName').value.trim().slice(0, 40); if (!name) return;
+  if ($('#plShared').checked && cloud.on) {
+    try {
+      const ref = cloud.db.collection('playlists').doc();
+      const me = authorFields();
+      await ref.set({ name, owner: me.authorUid, members: [me.authorUid], memberNames: { [me.authorUid]: me.authorName }, created: Date.now() });
+      currentFolder = 'shared:' + ref.id; saveFolders(); renderList();
+      invite(ref.id, name);
+    } catch (err) { toast('Couldn’t make that playlist: ' + (err.message || err)); }
+    return;
+  }
+  if (!savedFolders.includes(name)) savedFolders.push(name);
+  currentFolder = name; saveFolders(); renderList(); $('#quickText').focus();
+});
+async function invite(id, name) {
+  const url = SITE.split('#')[0] + '#join=' + id;
+  const text = `Join my “${name}” playlist on Fun Log`;
+  if (navigator.share) { try { await navigator.share({ title: 'Fun Log', text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); toast('Invite link copied. Send it to your group.'); }
+  catch { prompt('Copy this invite link and send it to your group:', url); }
+}
 $('#plList').onclick = ev => {
   const b = ev.target.closest('button[data-folder]'); if (!b) return;
   currentFolder = b.dataset.folder; saveFolders(); openRow = null; renderList();
@@ -1074,6 +1143,7 @@ $('#plList').onclick = ev => {
 $('#plHero').onclick = async ev => {
   const act = ev.target.closest('button[data-fact]')?.dataset.fact; if (!act) return;
   const old = currentFolder;
+  if (isShared(old)) return sharedAction(act, cloud.shared[sharedId(old)]);
   if (act === 'rename') {
     const name = (prompt('Rename this playlist:', old) || '').trim().slice(0, 40);
     if (!name || name === old) return;
@@ -1092,7 +1162,7 @@ $('#plHero').onclick = async ev => {
 // Set which playlists one note is in.
 async function setNoteFolders(e, list) {
   if (cloud.on) {
-    try { await cloud.db.collection('logs').doc(e.id).update({ folders: list }); } catch (err) { toast('Couldn’t change that: ' + (err.message || err)); }
+    try { await noteRef(e).update({ folders: list }); } catch (err) { toast('Couldn’t change that: ' + (err.message || err)); }
     return;
   }
   e.folders = list; persist(); renderList();
@@ -1100,9 +1170,9 @@ async function setNoteFolders(e, list) {
 // Rename a playlist on every note you can edit, or take it off them ('' as `to`).
 async function moveFolder(from, to) {
   const swap = e => [...new Set(foldersOf(e).map(f => f === from ? to : f).filter(Boolean))];
-  const mine = entries.filter(e => foldersOf(e).includes(from) && canEdit(e));
+  const mine = entries.filter(e => !e.sharedPl && foldersOf(e).includes(from) && canEdit(e));
   if (cloud.on) {
-    try { await Promise.all(mine.map(e => cloud.db.collection('logs').doc(e.id).update({ folders: swap(e) }))); }
+    try { await Promise.all(mine.map(e => noteRef(e).update({ folders: swap(e) }))); }
     catch (err) { toast('Couldn’t update some notes: ' + (err.message || err)); }
   } else { mine.forEach(e => { e.folders = swap(e); }); persist(); }
   renderList();
@@ -1134,15 +1204,15 @@ function renderList() {
       return `<div class="tr" data-row="${e.id}">
       <span class="n">${i + 1}</span>
       <div class="t"><p class="text">${esc(displayText(e))}</p><p class="meta">${esc(kindMeta)}</p></div>
-      <span class="pls">${esc(foldersOf(e).join(', '))}</span>
+      <span class="pls">${esc(plLabels(e).join(', '))}${e.sharedPl ? ' 👥' : ''}</span>
       <span class="added">${esc(fmtAdded(e.created))}</span>
       <button class="more" data-act="menu" data-id="${e.id}" aria-label="More options">⋯</button>
       ${open ? `<div class="tr-detail">
         ${e.context ? `<p>${esc(e.context)}</p>` : ''}
         ${e.wonder ? `<p><i>? ${esc(e.wonder)}</i></p>` : ''}
         ${(e.reasons || []).length ? `<div class="chips">${e.reasons.map(r => `<span class="chip">${esc(r)}</span>`).join('')}</div>` : ''}
-        ${foldersOf(e).length ? `<p class="meta">In: ${esc(foldersOf(e).join(', '))}</p>` : ''}
-        ${cloud.on && e.authorName ? `<p class="meta">Added by ${esc(e.authorUid === cloud.user?.uid ? 'you' : e.authorName)}</p>` : ''}
+        ${plLabels(e).length ? `<p class="meta">In: ${esc(plLabels(e).join(', '))}</p>` : ''}
+        ${e.sharedPl && e.authorName ? `<p class="meta">Added by ${esc(e.authorUid === cloud.user?.uid ? 'you' : e.authorName)}</p>` : ''}
         <div class="actions">
           <button class="btn primary" data-act="mob" data-id="${e.id}">Mobilize</button>
           <button class="btn" data-act="text" data-id="${e.id}">Text</button>
@@ -1170,10 +1240,11 @@ function closeMenu() { document.querySelector('.menu')?.remove(); }
 function openMenu(e, anchor) {
   closeMenu();
   const m = document.createElement('div'); m.className = 'menu';
-  const mine = canEdit(e), fs = allFolders(), inF = foldersOf(e);
-  m.innerHTML = (mine ? `<h4>Add to playlist</h4>` +
+  const mine = canEdit(e), fs = allFolders(), inF = foldersOf(e), sh = sharedKeys();
+  m.innerHTML = (mine && !e.sharedPl ? `<h4>Add to playlist</h4>` +
       fs.map(f => `<button data-m="toggle" data-f="${esc(f)}">${inF.includes(f) ? '✓' : '<span style="width:.8em;display:inline-block"></span>'} ${esc(f)}</button>`).join('') +
       `<button data-m="newpl">+ New playlist</button><hr>` : '') +
+    (!e.sharedPl && sh.length ? `<h4>Share to</h4>` + sh.map(k => `<button data-m="share" data-k="${esc(k)}">👥 ${esc(plName(k))}</button>`).join('') + '<hr>' : '') +
     (mine ? `<button data-m="edit">Edit</button>` : '') +
     `<button data-m="text">Text it</button><button data-m="mob">Mobilize</button>` +
     (mine ? `<hr><button data-m="del">Delete note</button>` : '');
@@ -1190,6 +1261,11 @@ function openMenu(e, anchor) {
       toast(has ? `Removed from ${f}` : `Added to ${f}`);
     }
     if (act === 'newpl') { const n = newPlaylist(); if (n) { await setNoteFolders(e, [...foldersOf(e), n]); toast(`Added to ${n}`); } }
+    if (act === 'share') {
+      const k = b.dataset.k;
+      try { const { id, sharedPl, folders, authorUid, authorName, authorPhoto, ...rest } = e; await saveLog({ ...rest }, null, k); toast(`Shared to ${plName(k)}`); }
+      catch (err) { toast('Couldn’t share that: ' + (err.message || err)); }
+    }
     if (act === 'edit') openDialog(e);
     if (act === 'text') openSend(e);
     if (act === 'mob') { studio.entryId = e.id; show('mobilize'); }
@@ -1272,8 +1348,9 @@ function openDialog(e, asDetails) {
   $('#fWho').value = e?.who || '';
   $('#fDate').value = e?.date || '';
   $('#fWhere').value = e?.where || '';
-  formFolders = new Set(e ? foldersOf(e) : currentFolder ? [currentFolder] : []);
+  formFolders = new Set(e ? foldersOf(e) : currentFolder && !isShared(currentFolder) ? [currentFolder] : []);
   renderPlPick();
+  $('#plPickWrap').hidden = !!(e ? e.sharedPl : isShared(currentFolder));
   $('#fContext').value = e?.context || '';
   $('#fWonder').value = e?.wonder || '';
   formReasons = new Set(e?.reasons || []);
@@ -1293,19 +1370,31 @@ $('#dlg').addEventListener('close', () => {
   if (!data.text) { if (pending) afterNewLog(pending); return; }
   const target = editing;
   saveLog(data, target).then(fresh => {
-    toast(pending ? 'Details added. Watch it link up.' : target ? 'Log updated' : cloud.on ? 'Added to the shared web.' : 'Logged. Confusing, but better.');
+    toast(pending ? 'Details added.' : target ? 'Note updated' : isShared(currentFolder) ? `Added to ${plName(currentFolder)}` : 'Logged.');
     if (fresh) afterNewLog(fresh);
     if (pending) afterNewLog({ ...pending, ...data });
   }).catch(err => toast('Couldn’t save that: ' + (err.message || err)));
 });
-// Save to this device, or to the shared web when signed in. Resolves to the new log (or null for an edit).
-async function saveLog(data, target) {
+// Where a note lives in the cloud: your private log, or a shared playlist.
+function noteRef(e) {
+  return e.sharedPl ? cloud.db.doc(`playlists/${e.sharedPl}/notes/${e.id}`) : cloud.db.doc(`users/${cloud.user.uid}/notes/${e.id}`);
+}
+// Save to this device, or to your account when signed in. Resolves to the new note (or null for an edit).
+// `into` forces a shared playlist key; otherwise a new note goes into the open shared playlist, if any.
+async function saveLog(data, target, into) {
   if (cloud.on) {
-    const logs = cloud.db.collection('logs');
-    if (target) { await logs.doc(target.id).update(data); return null; }
+    if (target) {
+      const upd = { ...data }; if (target.sharedPl) delete upd.folders;
+      await noteRef(target).update(upd); return null;
+    }
+    const key = into || (isShared(currentFolder) ? currentFolder : '');
     const doc = { ...data, ...authorFields(), created: Date.now() };
-    const ref = await logs.add(doc);
-    return { id: ref.id, ...doc };
+    let ref;
+    if (key) { delete doc.folders; ref = cloud.db.collection(`playlists/${sharedId(key)}/notes`).doc(); }
+    else ref = cloud.db.collection(`users/${cloud.user.uid}/notes`).doc();
+    // Shows at once (offline too); the server catches up in the background.
+    ref.set(doc).catch(err => toast('Couldn’t save that: ' + (err.message || err)));
+    return { ...doc, id: ref.id, sharedPl: key ? sharedId(key) : undefined };
   }
   let fresh = null;
   if (target) Object.assign(target, data);
@@ -1315,14 +1404,14 @@ async function saveLog(data, target) {
 }
 async function removeLog(e) {
   if (cloud.on) {
-    try { await cloud.db.collection('logs').doc(e.id).delete(); } catch (err) { toast('Couldn’t delete that: ' + (err.message || err)); }
+    try { await noteRef(e).delete(); } catch (err) { toast('Couldn’t delete that: ' + (err.message || err)); }
     return;
   }
   entries = entries.filter(x => x !== e); persist(); renderList();
 }
 
 /* ---------- Export / import ---------- */
-$('#exportBtn').onclick = () => download(new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' }), 'confusion-log.json');
+$('#exportBtn').onclick = () => download(new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' }), 'fun-log.json');
 $('#importBtn').onclick = () => $('#importFile').click();
 $('#importFile').onchange = async ev => {
   const f = ev.target.files[0]; if (!f) return;
@@ -1333,8 +1422,8 @@ $('#importFile').onchange = async ev => {
     const fresh = normalize(arr.filter(e => e && e.text && !ids.has(e.id)).map(e => ({ kind: 'quote', reasons: [], created: Date.now(), ...e })));
     if (cloud.on) await cloudAddMany(fresh);
     else { entries.push(...fresh); persist(); renderList(); }
-    toast(`Restored ${fresh.length} note${fresh.length === 1 ? '' : 's'}${cloud.on ? ' to the shared notes' : ''}`);
-  } catch { toast('That file doesn’t look like a Confusion log.'); }
+    toast(`Restored ${fresh.length} note${fresh.length === 1 ? '' : 's'}${cloud.on ? ' to your account' : ''}`);
+  } catch { toast('That file doesn’t look like a Fun Log backup.'); }
   ev.target.value = '';
 };
 
@@ -2253,7 +2342,7 @@ $('#shareBtn').onclick = () => withBusy(async () => {
   const file = new File([blob], fileName(), { type: blob.type });
   const text = studio.make === 'song' ? songLyrics(currentSong()) : `${displayText(e)}${metaLine(e) ? '\n' + metaLine(e) : ''}\n\nLife: confusing, but better.`;
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], text, title: 'From the Confusion Log' }); } catch {}
+    try { await navigator.share({ files: [file], text, title: 'From the Fun Log' }); } catch {}
   } else {
     download(file, file.name);
     try { await navigator.clipboard.writeText(text); } catch {}
@@ -2523,7 +2612,7 @@ $('#rewriteBtn').onclick = () => { scriptSeed = Math.floor(Math.random() * 1e6);
 $('#copyScriptBtn').onclick = async () => { try { await navigator.clipboard.writeText(lastScript); toast('Script copied'); } catch { toast('Copy blocked. Try Save.'); } };
 $('#saveScriptBtn').onclick = () => download(new Blob([lastScript], { type: 'text/plain' }), 'confusion-script.txt');
 $('#shareScriptBtn').onclick = async () => {
-  if (navigator.share) { try { await navigator.share({ title: 'A script from the Confusion Log', text: lastScript }); } catch {} }
+  if (navigator.share) { try { await navigator.share({ title: 'A script from the Fun Log', text: lastScript }); } catch {} }
   else { try { await navigator.clipboard.writeText(lastScript); toast('Sharing isn’t available here, so the script is copied instead.'); } catch {} }
 };
 
@@ -2550,7 +2639,7 @@ function shortcutHref(body) {
   return `shortcuts://run-shortcut?name=${encodeURIComponent(tcfg.auto.shortcut || 'Confusion')}&input=text&text=${encodeURIComponent(body)}`;
 }
 function msgFor(e) {
-  return `${displayText(e)}\n\nAdd yours to the Confusion Log: ${SITE}`;
+  return `${displayText(e)}\n\nAdd yours to the Fun Log: ${SITE}`;
 }
 const matchesFilter = e => !tcfg.only.length || (e.reasons || []).some(r => tcfg.only.includes(r));
 
@@ -2644,11 +2733,17 @@ $('#tdlg').addEventListener('close', () => {
 });
 
 /* =========================================================
-   Shared web: sign in with Google and contribute (Firebase)
+   Accounts (Firebase): your own private log, plus shared playlists
    ========================================================= */
-// Paste the web-app config from Firebase here to switch sign-in on. Until then everything stays on this device.
-// (This config is safe to publish; access is controlled by the Firestore rules.)
-const FIREBASE_CONFIG = null;
+// This config is meant to be public; the Firestore security rules (firestore.rules) are what keep notes private.
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyAdA5yfXVTzg0b83deGo0DEHziNL8cGjtU',
+  authDomain: 'fun-log-7088c.firebaseapp.com',
+  projectId: 'fun-log-7088c',
+  storageBucket: 'fun-log-7088c.firebasestorage.app',
+  messagingSenderId: '250677554450',
+  appId: '1:250677554450:web:70c4a626701b62790417cb',
+};
 const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const scriptCache = {};
 function loadScript(src) {
@@ -2663,34 +2758,61 @@ function authorFields() {
   const u = cloud.user;
   return { authorUid: u.uid, authorName: u.displayName || (u.email || 'Someone').split('@')[0], authorPhoto: u.photoURL || '' };
 }
+Object.assign(cloud, { shared: {}, sharedNotes: {}, privNotes: [], subs: {}, sharedLoaded: false });
 async function initCloud() {
   renderAccount();
-  if (!FIREBASE_CONFIG) return;
+  if (!FIREBASE_CONFIG || location.protocol === 'file:') return;
   try {
     for (const f of ['firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js']) await loadScript(FB + f);
     firebase.initializeApp(FIREBASE_CONFIG);
     cloud.db = firebase.firestore();
+    try { await cloud.db.enablePersistence({ synchronizeTabs: true }); } catch {}
     cloud.ready = true;
     firebase.auth().getRedirectResult().catch(() => {});
     firebase.auth().onAuthStateChanged(u => {
       cloud.user = u;
-      u ? startShared() : stopShared();
+      u ? startCloud() : stopCloud();
       renderAccount();
     });
-  } catch (err) { console.error(err); toast('Couldn’t reach the shared web. Your logs are still saved on this device.'); }
+  } catch (err) { console.error(err); toast('Couldn’t reach your account. Notes are still saved on this device.'); }
 }
-function startShared() {
-  if (cloud.unsub) cloud.unsub();
-  cloud.on = true;
-  cloud.unsub = cloud.db.collection('logs').orderBy('created', 'desc').limit(2000).onSnapshot(snap => {
-    entries = snap.docs.map(d => ({ ...d.data(), id: d.id }));
-    refreshAll();
-  }, err => toast('Couldn’t load the shared web: ' + err.message));
+function rebuild() {
+  entries = [...cloud.privNotes, ...Object.values(cloud.sharedNotes).flat()];
+  refreshAll();
 }
-function stopShared() {
-  if (cloud.unsub) { cloud.unsub(); cloud.unsub = null; }
+function unsubAll() { Object.values(cloud.subs).forEach(f => f()); cloud.subs = {}; }
+function startCloud() {
+  unsubAll();
+  const uid = cloud.user.uid, db = cloud.db;
+  Object.assign(cloud, { on: true, shared: {}, sharedNotes: {}, privNotes: [], sharedLoaded: false });
+  savedFolders = [];
+  const oops = what => err => toast(`Couldn’t load ${what}: ${err.message}`);
+  cloud.subs.notes = db.collection(`users/${uid}/notes`).orderBy('created', 'desc').onSnapshot(snap => {
+    cloud.privNotes = snap.docs.map(d => ({ ...d.data(), id: d.id, folders: foldersOf(d.data()), authorUid: uid }));
+    rebuild();
+  }, oops('your notes'));
+  cloud.subs.me = db.doc(`users/${uid}`).onSnapshot(d => { savedFolders = d.data()?.playlists || []; renderList(); }, oops('your playlists'));
+  cloud.subs.pls = db.collection('playlists').where('members', 'array-contains', uid).onSnapshot(snap => {
+    const now = {};
+    snap.docs.forEach(d => { now[d.id] = { ...d.data(), id: d.id }; });
+    for (const id of Object.keys(cloud.shared)) if (!now[id]) { cloud.subs['pl:' + id]?.(); delete cloud.subs['pl:' + id]; delete cloud.sharedNotes[id]; }
+    for (const id of Object.keys(now)) if (!cloud.subs['pl:' + id]) {
+      cloud.subs['pl:' + id] = db.collection(`playlists/${id}/notes`).orderBy('created', 'desc').onSnapshot(s => {
+        cloud.sharedNotes[id] = s.docs.map(d => ({ ...d.data(), id: d.id, folders: [], sharedPl: id }));
+        rebuild();
+      }, oops('a shared playlist'));
+    }
+    cloud.shared = now; cloud.sharedLoaded = true;
+    rebuild();
+  }, oops('shared playlists'));
+  moveDeviceNotes();
+  joinFromLink();
+}
+function stopCloud() {
+  unsubAll();
   if (!cloud.on) return;
-  cloud.on = false;
+  Object.assign(cloud, { on: false, shared: {}, sharedNotes: {}, privNotes: [], sharedLoaded: false });
+  try { savedFolders = JSON.parse(localStorage.getItem(FKEY) || '[]'); } catch { savedFolders = []; }
   entries = loadEntries();
   refreshAll();
 }
@@ -2699,57 +2821,139 @@ function refreshAll() {
   if (view === 'script') renderChecklist();
   if (view === 'mobilize' && !currentEntry()) openStudio();
 }
+// The first time you sign in on a device, copy its notes into your account (same ids, so never twice).
+async function moveDeviceNotes() {
+  const uid = cloud.user.uid, flag = 'funlog.moved.' + uid;
+  if (localStorage.getItem(flag)) return;
+  const sampleTexts = new Set(SAMPLES.map(x => x.text));
+  const local = loadEntries().filter(e => !sampleTexts.has(e.text));
+  let localPl = []; try { localPl = JSON.parse(localStorage.getItem(FKEY) || '[]'); } catch {}
+  try {
+    if (local.length) await cloudAddMany(local);
+    const pls = [...new Set([...localPl, ...local.flatMap(foldersOf)])];
+    if (pls.length) await cloud.db.doc(`users/${uid}`).set({ playlists: firebase.firestore.FieldValue.arrayUnion(...pls) }, { merge: true });
+    localStorage.setItem(flag, '1');
+    if (local.length) toast(`Moved ${local.length} note${local.length === 1 ? '' : 's'} from this device into your account.`);
+  } catch (err) { toast('Couldn’t move this device’s notes yet: ' + (err.message || err)); }
+}
 async function cloudAddMany(list) {
-  const logs = cloud.db.collection('logs'), me = authorFields();
+  const coll = cloud.db.collection(`users/${cloud.user.uid}/notes`), me = authorFields();
   for (let i = 0; i < list.length; i += 400) {
     const batch = cloud.db.batch();
     for (const e of list.slice(i, i + 400)) {
-      const { id, authorUid, authorName, authorPhoto, ...data } = e;
-      batch.set(logs.doc(), { kind: 'quote', text: '', who: '', where: '', date: '', context: '', wonder: '', reasons: [], ...data, ...me, created: data.created || Date.now(), localId: id || '' });
+      const { id, authorUid, authorName, authorPhoto, sharedPl, folder, ...data } = e;
+      batch.set(id ? coll.doc(id) : coll.doc(), { kind: 'quote', text: '', who: '', where: '', date: '', context: '', wonder: '', reasons: [], ...data, folders: foldersOf(e), ...me, created: data.created || Date.now() }, { merge: true });
     }
     await batch.commit();
   }
 }
-async function signIn() {
+/* ---------- Joining a shared playlist from an invite link (#join=<id>) ---------- */
+const JKEY = 'funlog.join';
+function readJoinHash() {
+  const m = location.hash.match(/^#join=([A-Za-z0-9]{10,40})$/);
+  if (!m) return;
+  sessionStorage.setItem(JKEY, m[1]);
+  history.replaceState(null, '', location.pathname + location.search);
+}
+async function joinFromLink() {
+  const id = sessionStorage.getItem(JKEY); if (!id) return;
+  if (!cloud.on) { renderAccount('Sign in to join the shared playlist you were invited to.'); $('#adlg').showModal(); return; }
+  sessionStorage.removeItem(JKEY);
+  try {
+    const ref = cloud.db.doc('playlists/' + id), d = await ref.get();
+    if (!d.exists) { toast('That invite link doesn’t work anymore.'); return; }
+    const p = d.data(), me = authorFields();
+    if (!(p.members || []).includes(me.authorUid)) {
+      if (!confirm(`Join “${p.name}”? Everyone in it can see and add notes.`)) return;
+      await ref.update({ members: firebase.firestore.FieldValue.arrayUnion(me.authorUid), [`memberNames.${me.authorUid}`]: me.authorName });
+      toast(`You joined “${p.name}”.`);
+    }
+    currentFolder = 'shared:' + id; saveFolders(); show('log'); renderList();
+  } catch (err) { toast('Couldn’t join: ' + (err.message || err)); }
+}
+async function sharedAction(act, p) {
+  if (!p) return;
+  const ref = cloud.db.doc('playlists/' + p.id), uid = cloud.user.uid;
+  try {
+    if (act === 'invite') return invite(p.id, p.name);
+    if (act === 'rename') {
+      const name = (prompt('Rename this shared playlist:', p.name) || '').trim().slice(0, 40);
+      if (name && name !== p.name) await ref.update({ name });
+    }
+    if (act === 'leave') {
+      if (!confirm(`Leave “${p.name}”? You can rejoin with an invite link.`)) return;
+      await ref.update({ members: firebase.firestore.FieldValue.arrayRemove(uid), [`memberNames.${uid}`]: firebase.firestore.FieldValue.delete() });
+      currentFolder = ''; saveFolders();
+    }
+    if (act === 'delete') {
+      if (!confirm(`Delete “${p.name}” for everyone, with all its notes?`)) return;
+      const notes = await ref.collection('notes').get();
+      for (let i = 0; i < notes.docs.length; i += 400) { const b = cloud.db.batch(); notes.docs.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit(); }
+      await ref.delete();
+      currentFolder = ''; saveFolders();
+    }
+    renderList();
+  } catch (err) { toast('Couldn’t do that: ' + (err.message || err)); }
+}
+/* ---------- Sign in ---------- */
+async function signInGoogle() {
   const provider = new firebase.auth.GoogleAuthProvider();
   try { await firebase.auth().signInWithPopup(provider); }
   catch (err) {
     if (/popup-blocked|operation-not-supported/.test(err.code || '')) return firebase.auth().signInWithRedirect(provider);
-    if (!/popup-closed|cancelled-popup/.test(err.code || '')) toast('Couldn’t sign in: ' + (err.message || err));
+    if (!/popup-closed|cancelled-popup/.test(err.code || '')) toast('Couldn’t sign in: ' + friendlyAuth(err));
   }
 }
-function renderAccount() {
+function friendlyAuth(err) {
+  const c = err.code || '';
+  if (/invalid-credential|wrong-password|user-not-found/.test(c)) return 'that email and password don’t match. New here? Tap “Create account”.';
+  if (/email-already-in-use/.test(c)) return 'that email already has an account. Tap “Sign in” instead.';
+  if (/weak-password/.test(c)) return 'use a password with at least 6 characters.';
+  if (/invalid-email/.test(c)) return 'that email address doesn’t look right.';
+  if (/operation-not-allowed/.test(c)) return 'this sign-in method isn’t switched on in Firebase yet.';
+  if (/unauthorized-domain/.test(c)) return 'this website isn’t on Firebase’s list of authorized domains yet.';
+  return err.message || String(err);
+}
+function renderAccount(msg) {
   const u = cloud.user, btn = $('#accountBtn');
   btn.hidden = !FIREBASE_CONFIG;
-  btn.innerHTML = u ? `${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : '👤'} ${esc((u.displayName || 'You').split(' ')[0])}` : 'Sign in';
-  const local = loadEntries();
-  const mine = u ? new Set(entries.filter(e => e.authorUid === u.uid && e.localId).map(e => e.localId)) : new Set();
-  const toAdd = local.filter(e => !mine.has(e.id));
-  $('#acctBody').innerHTML = !FIREBASE_CONFIG
-    ? `<p style="margin:0">Shared sign-in isn’t switched on for this site yet, so your logs are saved on this device only.</p>`
+  btn.innerHTML = u ? `${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : '👤'} ${esc((u.displayName || u.email || 'You').split(/[ @]/)[0])}` : 'Sign in';
+  $('#acctBody').innerHTML = location.protocol === 'file:'
+    ? `<p style="margin:0">Signing in works on the website, not when the page is opened from a file.</p>`
     : !u
-    ? `<p style="margin:0">Sign in to add your confusing moments to the shared web and see everyone else’s.</p>
-       <p class="mood-note" style="margin:0">Anyone who signs in can read the shared logs, and you can edit or delete only your own. The logs on this device stay here until you choose to add them.</p>
-       <div><button type="button" class="btn primary" data-acct="in">Sign in with Google</button></div>`
+    ? `${msg ? `<p style="margin:0"><strong>${esc(msg)}</strong></p>` : ''}
+       <p style="margin:0">Sign in to keep your log in your account, on every device, and to share playlists with friends. Your notes stay private unless you put them in a shared playlist.</p>
+       <div><button type="button" class="btn primary" data-acct="google">Continue with Google</button></div>
+       <div class="divider"></div>
+       <label class="f">Name <span class="hint">for new accounts, shown to people in your shared playlists</span><input id="aName" autocomplete="name"></label>
+       <label class="f">Email <input id="aEmail" type="email" autocomplete="email" inputmode="email"></label>
+       <label class="f">Password <input id="aPass" type="password" autocomplete="current-password" minlength="6"></label>
+       <div style="display:flex; gap:8px; flex-wrap:wrap"><button type="button" class="btn primary" data-acct="email-in">Sign in</button><button type="button" class="btn" data-acct="email-new">Create account</button><button type="button" class="btn ghost" data-acct="reset">Forgot password?</button></div>`
     : `<div class="acct-me">${u.photoURL ? `<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">` : ''}<div><strong>${esc(u.displayName || 'Signed in')}</strong><div class="mood-note">${esc(u.email || '')}</div></div></div>
-       <p style="margin:0">You’re adding to the shared web. New logs go to everyone who’s signed in.</p>
-       ${toAdd.length ? `<div class="opt"><strong>Logs on this device</strong><p>You have ${toAdd.length} log${toAdd.length === 1 ? '' : 's'} saved only on this device.</p><div><button type="button" class="btn" data-acct="push">Add them to the shared web</button></div></div>` : ''}
+       <p style="margin:0">Your notes are saved to your account and are private to you. Notes in a shared playlist 👥 can be seen by everyone in that playlist.</p>
        <div><button type="button" class="btn ghost" data-acct="out">Sign out</button></div>`;
 }
 $('#accountBtn').onclick = () => { renderAccount(); $('#adlg').showModal(); };
+$('#acctBody').addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.matches('input')) { ev.preventDefault(); $('#acctBody [data-acct="email-in"]')?.click(); } });
 $('#acctBody').onclick = async ev => {
   const b = ev.target.closest('[data-acct]'); if (!b) return;
-  if (!cloud.ready) { toast('The shared web is still loading. Try again in a moment.'); return; }
-  if (b.dataset.acct === 'in') { await signIn(); renderAccount(); }
-  if (b.dataset.acct === 'out') { await firebase.auth().signOut(); $('#adlg').close(); toast('Signed out. Showing the logs on this device.'); }
-  if (b.dataset.acct === 'push') {
-    const mine = new Set(entries.filter(e => e.authorUid === cloud.user.uid && e.localId).map(e => e.localId));
-    const toAdd = loadEntries().filter(e => !mine.has(e.id));
-    b.disabled = true; b.textContent = 'Adding…';
-    try { await cloudAddMany(toAdd); toast(`Added ${toAdd.length} log${toAdd.length === 1 ? '' : 's'} to the shared web.`); }
-    catch (err) { toast('Couldn’t add them: ' + (err.message || err)); }
+  if (!cloud.ready) { toast('Still connecting. Try again in a moment.'); return; }
+  const auth = firebase.auth(), act = b.dataset.acct;
+  const email = $('#aEmail')?.value.trim(), pass = $('#aPass')?.value, name = $('#aName')?.value.trim();
+  try {
+    if (act === 'google') { await signInGoogle(); }
+    if (act === 'email-in') { if (!email || !pass) return toast('Type your email and password.'); await auth.signInWithEmailAndPassword(email, pass); }
+    if (act === 'email-new') {
+      if (!email || !pass) return toast('Type an email and a password to create your account.');
+      const cred = await auth.createUserWithEmailAndPassword(email, pass);
+      await cred.user.updateProfile({ displayName: name || email.split('@')[0] });
+      cloud.user = auth.currentUser;
+    }
+    if (act === 'reset') { if (!email) return toast('Type your email first.'); await auth.sendPasswordResetEmail(email); toast('Check your email for a reset link.'); return; }
+    if (act === 'out') { await auth.signOut(); $('#adlg').close(); toast('Signed out. Showing the notes on this device.'); return; }
+    if (auth.currentUser) { $('#adlg').close(); toast('Signed in. Your log now saves to your account.'); }
     renderAccount();
-  }
+  } catch (err) { toast('Couldn’t sign in: ' + friendlyAuth(err)); }
 };
 
 /* ---------- Home: type something confusing ---------- */
@@ -2757,10 +2961,10 @@ $('#quickForm').onsubmit = ev => {
   ev.preventDefault();
   const text = $('#quickText').value.trim();
   if (!text) return;
-  const data = { kind: 'situation', folders: currentFolder ? [currentFolder] : [], text, who: '', where: '', date: '', context: '', wonder: '', reasons: [] };
+  const data = { kind: 'situation', folders: currentFolder && !isShared(currentFolder) ? [currentFolder] : [], text, who: '', where: '', date: '', context: '', wonder: '', reasons: [] };
   $('#quickText').value = '';
   saveLog(data, null).then(fresh => {
-    toast(cloud.on ? 'Added to the shared notes.' : 'Logged.');
+    toast(isShared(currentFolder) ? `Added to ${plName(currentFolder)}` : 'Logged.');
     if (fresh) afterNewLog(fresh);
   }).catch(err => toast('Couldn’t save that: ' + (err.message || err)));
   $('#quickText').focus();
@@ -2783,7 +2987,7 @@ async function startViewer(cfg) {
   document.body.style.background = cfg.layout === 'button' ? '#f3f6ff' : cfg.bg;
   const wrap = document.createElement('div');
   wrap.id = 'viewer';
-  wrap.innerHTML = `<div id="viewStage"></div><a class="view-foot" href="${esc(SITE)}">Made with Confusion Log · make your own</a>`;
+  wrap.innerHTML = `<div id="viewStage"></div><a class="view-foot" href="${esc(SITE)}">Made with Fun Log · make your own</a>`;
   document.body.appendChild(wrap);
   try { await document.fonts.load(`${cfg.italic ? 'italic ' : ''}${cfg.weight} 40px "${cfg.font}"`); } catch {}
   if (!window.p5) { $('#viewStage').textContent = cfg.text; return; }
@@ -2792,6 +2996,7 @@ async function startViewer(cfg) {
 }
 
 /* ---------- Boot ---------- */
+readJoinHash();
 const VIEWED = viewedCfg();
 if (VIEWED) startViewer(VIEWED);
 else {

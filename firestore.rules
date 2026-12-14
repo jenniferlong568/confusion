@@ -1,0 +1,65 @@
+rules_version = '2';
+
+// Fun Log security rules.
+// Paste this whole file into Firebase console → Firestore Database → Rules, then click Publish.
+//
+// - users/{uid}: your private log and private playlists. Only you can read or write them.
+// - playlists/{id}: a shared playlist. Members can read it and add notes; only a note's author
+//   can edit it; the playlist's owner can rename or delete it. Knowing the id (the invite link)
+//   lets a signed-in person see its name and add themselves.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+      match /notes/{noteId} {
+        allow read, write: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    match /playlists/{plId} {
+      function isOwner() { return request.auth.uid == resource.data.owner; }
+      function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+      function onlyMyNameChanged() {
+        return request.resource.data.memberNames.diff(resource.data.memberNames).affectedKeys().hasOnly([request.auth.uid]);
+      }
+      function validName() {
+        return request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60;
+      }
+
+      allow get: if signedIn();
+      allow list: if signedIn() && request.auth.uid in resource.data.members;
+      allow create: if signedIn()
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.members == [request.auth.uid]
+        && request.resource.data.memberNames is map
+        && validName();
+      allow update: if signedIn() && (
+        // The owner renames it.
+        (isOwner() && changed().hasOnly(['name']) && validName())
+        // Someone with the invite link adds only themselves.
+        || (changed().hasOnly(['members', 'memberNames'])
+            && request.resource.data.members.toSet() == resource.data.members.toSet().union([request.auth.uid].toSet())
+            && onlyMyNameChanged())
+        // A member (not the owner) removes only themselves.
+        || (!isOwner() && changed().hasOnly(['members', 'memberNames'])
+            && request.resource.data.members.toSet() == resource.data.members.toSet().difference([request.auth.uid].toSet())
+            && onlyMyNameChanged())
+      );
+      allow delete: if signedIn() && isOwner();
+
+      match /notes/{noteId} {
+        function pl() { return get(/databases/$(database)/documents/playlists/$(plId)).data; }
+        function member() { return request.auth.uid in pl().members; }
+        allow read: if signedIn() && member();
+        allow create: if signedIn() && member() && request.resource.data.authorUid == request.auth.uid;
+        allow update: if signedIn() && member()
+          && resource.data.authorUid == request.auth.uid
+          && request.resource.data.authorUid == request.auth.uid;
+        allow delete: if signedIn() && (resource.data.authorUid == request.auth.uid || request.auth.uid == pl().owner);
+      }
+    }
+  }
+}

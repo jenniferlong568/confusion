@@ -1,7 +1,7 @@
 {
-  "name": "Confusion Log",
-  "short_name": "Confusion",
-  "description": "Quick shared notes for the confusing moments.",
+  "name": "Fun Log",
+  "short_name": "Fun Log",
+  "description": "Quick shared notes for the fun and confusing moments.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

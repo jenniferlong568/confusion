@@ -1,1 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#ffffff"/><text x="256" y="350" text-anchor="middle" font-family="Times New Roman, Times, serif" font-size="320" fill="#000000">?</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#faf6ef"/>
+  <!-- shadow -->
+  <ellipse cx="256" cy="392" rx="190" ry="22" fill="#000" opacity=".08"/>
+  <!-- bark body -->
+  <path d="M120 160 H372 V362 H120 A52 101 0 0 1 120 160 Z" fill="#9a6235"/>
+  <path d="M120 160 H372 V196 H104 A52 101 0 0 1 120 160 Z" fill="#b07444" opacity=".7"/>
+  <g stroke="#7a4a24" stroke-width="7" stroke-linecap="round" fill="none" opacity=".85">
+    <path d="M150 222 C190 214, 230 226, 270 218"/>
+    <path d="M128 282 C178 274, 214 290, 262 280"/>
+    <path d="M170 330 C210 322, 250 336, 300 326"/>
+  </g>
+  <!-- little sprout -->
+  <path d="M232 160 C232 132, 222 116, 204 106" stroke="#5f8f4e" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <path d="M206 108 C180 96, 166 110, 170 124 C190 128, 204 120, 206 108 Z" fill="#7fb069"/>
+  <path d="M226 132 C244 112, 266 116, 268 130 C252 142, 234 142, 226 132 Z" fill="#7fb069"/>
+  <!-- cut end -->
+  <ellipse cx="372" cy="261" rx="62" ry="101" fill="#e9c48e" stroke="#9a6235" stroke-width="10"/>
+  <ellipse cx="372" cy="261" rx="44" ry="74" fill="none" stroke="#d6a868" stroke-width="5"/>
+  <ellipse cx="372" cy="261" rx="24" ry="44" fill="none" stroke="#d6a868" stroke-width="5" opacity=".7"/>
+  <!-- face -->
+  <ellipse cx="352" cy="234" rx="7" ry="11" fill="#2b1d12"/>
+  <ellipse cx="392" cy="234" rx="7" ry="11" fill="#2b1d12"/>
+  <ellipse cx="340" cy="268" rx="11" ry="7" fill="#f08a7e" opacity=".55"/>
+  <ellipse cx="404" cy="268" rx="11" ry="7" fill="#f08a7e" opacity=".55"/>
+  <path d="M352 272 Q372 296 392 272" stroke="#2b1d12" stroke-width="6" stroke-linecap="round" fill="none"/>
+</svg>
