@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fffdf9">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png">
 <meta property="og:image" content="icon-512.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -459,7 +459,7 @@
   .cover.shared i { position: absolute; right: -4px; bottom: -4px; font-style: normal; font-size: 13px; background: #fff; border-radius: 50%; width: 20px; height: 20px; display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
   .pl-hero .cover.shared i { width: 34px; height: 34px; font-size: 20px; right: -8px; bottom: -8px; }
   .btn.account { border-radius: 999px; background: #fff; }
-  .brand-logo { width: 38px; height: 38px; border-radius: 11px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .brand-logo { width: 42px; height: 42px; border-radius: 12px; object-fit: cover; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
   .brand h1 { font-size: 20px !important; }
   .fab {
     position: fixed; right: max(22px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); z-index: 40;
@@ -610,13 +610,23 @@
   .tracks .empty { margin: 0; padding: 40px 20px; text-align: center; background: #fff; border: 1px dashed var(--tan); border-radius: 18px; line-height: 1.5; }
   @media (max-width: 820px) { .tracks .tr { padding: 14px 10px 14px 14px !important; } }
   body .cover.all { font-family: Georgia, "Times New Roman", serif !important; font-weight: 700; }
+
+  /* ---------- Share switch ---------- */
+  .share-switch { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 16px 6px 8px; cursor: pointer; font-size: 14px; color: var(--ink); }
+  .share-switch .sw { width: 42px; height: 24px; border-radius: 999px; background: #d8cfc2; position: relative; transition: background .2s; flex: none; }
+  .share-switch .knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: left .2s; }
+  .share-switch.on { border-color: var(--green); background: var(--green-50); }
+  .share-switch.on .sw { background: var(--green); }
+  .share-switch.on .knob { left: 21px; }
+  .share-switch:disabled { opacity: .6; cursor: progress; }
+  .cloud-warn { background: #fff4e5; border: 1px solid #e8b96a; color: #6b3d00; border-radius: 12px; padding: 10px 12px; margin-top: 12px; font-size: 13px; line-height: 1.45; }
 </style>
 </head>
 <body>
 
 <header>
   <div class="bar">
-    <div class="brand" id="brand"><h1>Fun Log</h1></div>
+    <div class="brand" id="brand"><img class="brand-logo" src="logo.png" alt=""><h1>Fun Log</h1></div>
     <nav>
       <button data-view="log" class="active">Quotes</button>
       <button data-view="mobilize">Mobilize</button>
@@ -1101,6 +1111,15 @@ function persist() {
   if (!saveOk) toast('Couldn’t save to this browser. Use “Back up” to keep a copy.');
   renderSaveState();
 }
+// Show account problems in the library until they're fixed, not just in a passing toast.
+function cloudProblem(what, err) {
+  const denied = /permission|insufficient/i.test(err?.code + ' ' + err?.message);
+  cloud.problem = denied
+    ? `${what}: your account isn’t allowed to save yet. In Firebase, publish the Fun Log rules under Firestore Database → Rules.`
+    : `${what}: ${err?.message || err}`;
+  toast(cloud.problem);
+  renderSaveState();
+}
 function renderSaveState() {
   const el = document.getElementById('saveState'); if (!el) return;
   el.classList.toggle('bad', !saveOk);
@@ -1109,6 +1128,7 @@ function renderSaveState() {
     : !saveOk ? `⚠ Not saved. Tap “Back up (export)” below now.`
     : `✓ ${n} quote${n === 1 ? '' : 's'} saved on this device` +
       (location.protocol === 'file:' ? `<br>Opened from a file: these quotes stay separate from the website’s.` : `<br>Each browser and the home-screen app keep their own copy.`);
+  if (cloud.on && cloud.problem) el.innerHTML += `<div class="cloud-warn">⚠ ${esc(cloud.problem)}</div>`;
 }
 // Ask the browser not to clear these quotes when space runs low.
 try { navigator.storage?.persist?.(); } catch {}
@@ -1119,7 +1139,7 @@ let savedFolders = (() => { try { return JSON.parse(localStorage.getItem(FKEY) |
 let currentFolder = localStorage.getItem(CURKEY) || '';
 function saveFolders() {
   try { if (!cloud.on) localStorage.setItem(FKEY, JSON.stringify(savedFolders)); localStorage.setItem(CURKEY, currentFolder); } catch {}
-  if (cloud.on) cloud.db.doc('users/' + cloud.user.uid).set({ playlists: savedFolders }, { merge: true }).catch(err => toast('Couldn’t save folders: ' + err.message));
+  if (cloud.on) cloud.db.doc('users/' + cloud.user.uid).set({ playlists: savedFolders }, { merge: true }).catch(err => cloudProblem('Couldn’t save your folders', err));
 }
 // Shared folders are keyed "shared:<id>"; private ones by their name.
 const isShared = f => typeof f === 'string' && f.startsWith('shared:');
@@ -1220,8 +1240,13 @@ function renderFolders() {
       <p class="lbl">${shp ? 'Shared folder' : currentFolder ? 'Folder' : 'Fun Log'}</p>
       <h2>${esc(currentFolder ? plName(currentFolder) : 'All quotes')}</h2>
       <p class="sub">${n} quote${n === 1 ? '' : 's'}${!currentFolder && total ? ` · ${total} folder${total === 1 ? '' : 's'}` : ''}${shp ? ` · ${people.length} ${people.length === 1 ? 'person' : 'people'}: ${esc(people.join(', '))}` : ''}</p>
-      ${shp ? `<div class="row"><button type="button" class="btn primary" data-fact="invite">Invite people</button>${owner ? `<button type="button" class="btn" data-fact="rename">Rename</button><button type="button" class="btn ghost" data-fact="delete">Delete folder</button>` : `<button type="button" class="btn ghost" data-fact="leave">Leave</button>`}</div>`
-        : currentFolder ? `<div class="row"><button type="button" class="btn primary" data-fact="share">👥 Share with a group</button><button type="button" class="btn" data-fact="rename">Rename</button><button type="button" class="btn ghost" data-fact="delete">Delete folder</button></div>` : ''}
+      ${currentFolder ? `<div class="row">
+        <button type="button" class="share-switch${shp ? ' on' : ''}" role="switch" aria-checked="${!!shp}" data-fact="${shp ? (owner ? 'unshare' : 'leave') : 'share'}" ${shp && !owner ? 'title="Leave this shared folder"' : ''}>
+          <span class="sw"><span class="knob"></span></span><span>${shp ? (owner ? 'Shared with a group' : 'Shared with you') : 'Share with a group'}</span>
+        </button>
+        ${shp ? `<button type="button" class="btn primary" data-fact="invite">👥 Invite people</button>` : ''}
+        ${!shp || owner ? `<button type="button" class="btn" data-fact="rename">Rename</button><button type="button" class="btn ghost" data-fact="delete">Delete folder</button>` : ''}
+      </div>` : ''}
     </div>`;
   $('#quickText').placeholder = currentFolder ? `Add a quote to ${plName(currentFolder)}…` : (matchMedia('(max-width: 520px)').matches ? 'Add a new quote…' : 'Add a new quote… type it and press Enter');
   $('#plHero').style.setProperty('--hero', currentFolder ? coverColors(currentFolder)[0] : '#e6cfa8');
@@ -1252,6 +1277,7 @@ $('#pldlg').addEventListener('close', async () => {
       const ref = cloud.db.collection('playlists').doc();
       const me = authorFields();
       await ref.set({ name, owner: me.authorUid, members: [me.authorUid], memberNames: { [me.authorUid]: me.authorName }, created: Date.now() });
+      cloud.shared[ref.id] ||= { id: ref.id, name, owner: me.authorUid, members: [me.authorUid], memberNames: { [me.authorUid]: me.authorName } };
       currentFolder = 'shared:' + ref.id; saveFolders(); renderList();
       invite(ref.id, name);
     } catch (err) { toast('Couldn’t make that folder: ' + (err.message || err)); }
@@ -1283,10 +1309,11 @@ async function shareFolder(name) {
       await b.commit();
     }
     savedFolders = savedFolders.filter(f => f !== name);
+    cloud.shared[ref.id] ||= { id: ref.id, name, owner: me.authorUid, members: [me.authorUid], memberNames: { [me.authorUid]: me.authorName } };
     currentFolder = 'shared:' + ref.id; saveFolders(); renderList();
     toast(`“${name}” is shared now. Send the invite link to your group.`);
     invite(ref.id, name);
-  } catch (err) { toast('Couldn’t share that folder: ' + (err.message || err)); }
+  } catch (err) { cloudProblem('Couldn’t share that folder', err); }
 }
 async function invite(id, name) {
   const url = SITE.split('#')[0] + '#join=' + id;
@@ -1304,7 +1331,7 @@ $('#plHero').onclick = async ev => {
   const act = ev.target.closest('button[data-fact]')?.dataset.fact; if (!act) return;
   const old = currentFolder;
   if (isShared(old)) return sharedAction(act, cloud.shared[sharedId(old)]);
-  if (act === 'share') return shareFolder(old);
+  if (act === 'share') { const b = ev.target.closest('button'); b.disabled = true; try { await shareFolder(old); } finally { b.disabled = false; } return; }
   if (act === 'rename') {
     const name = (prompt('Rename this folder:', old) || '').trim().slice(0, 40);
     if (!name || name === old) return;
@@ -1323,7 +1350,7 @@ $('#plHero').onclick = async ev => {
 // Set which folders one quote is in.
 async function setNoteFolders(e, list) {
   if (cloud.on) {
-    try { await noteRef(e).update({ folders: list }); } catch (err) { toast('Couldn’t change that: ' + (err.message || err)); }
+    try { await noteRef(e).update({ folders: list }); } catch (err) { cloudProblem('Couldn’t change that quote’s folders', err); }
     return;
   }
   e.folders = list; persist(); renderList();
@@ -1533,7 +1560,7 @@ $('#dlg').addEventListener('close', () => {
     toast(pending ? 'Details added.' : target ? 'Quote updated' : isShared(currentFolder) ? `Added to ${plName(currentFolder)}` : 'Logged.');
     if (fresh) afterNewLog(fresh);
     if (pending) afterNewLog({ ...pending, ...data });
-  }).catch(err => toast('Couldn’t save that: ' + (err.message || err)));
+  }).catch(err => cloudProblem('Couldn’t save that quote', err));
 });
 // Where a quote lives in the cloud: your private log, or a shared folder.
 function noteRef(e) {
@@ -1553,7 +1580,7 @@ async function saveLog(data, target, into) {
     if (key) { delete doc.folders; ref = cloud.db.collection(`playlists/${sharedId(key)}/notes`).doc(); }
     else ref = cloud.db.collection(`users/${cloud.user.uid}/notes`).doc();
     // Shows at once (offline too); the server catches up in the background.
-    ref.set(doc).catch(err => toast('Couldn’t save that: ' + (err.message || err)));
+    ref.set(doc).then(() => { if (cloud.problem) { cloud.problem = ''; renderSaveState(); } }).catch(err => cloudProblem('Couldn’t save that quote', err));
     return { ...doc, id: ref.id, sharedPl: key ? sharedId(key) : undefined };
   }
   let fresh = null;
@@ -2944,9 +2971,9 @@ function unsubAll() { Object.values(cloud.subs).forEach(f => f()); cloud.subs = 
 function startCloud() {
   unsubAll();
   const uid = cloud.user.uid, db = cloud.db;
-  Object.assign(cloud, { on: true, shared: {}, sharedNotes: {}, privNotes: [], sharedLoaded: false });
+  Object.assign(cloud, { on: true, shared: {}, sharedNotes: {}, privNotes: [], sharedLoaded: false, problem: '' });
   savedFolders = [];
-  const oops = what => err => toast(`Couldn’t load ${what}: ${err.message}`);
+  const oops = what => err => cloudProblem(`Couldn’t load ${what}`, err);
   cloud.subs.notes = db.collection(`users/${uid}/notes`).orderBy('created', 'desc').onSnapshot(snap => {
     cloud.privNotes = snap.docs.map(d => ({ ...d.data(), id: d.id, folders: foldersOf(d.data()), authorUid: uid }));
     rebuild();
@@ -3036,6 +3063,22 @@ async function sharedAction(act, p) {
   const ref = cloud.db.doc('playlists/' + p.id), uid = cloud.user.uid;
   try {
     if (act === 'invite') return invite(p.id, p.name);
+    if (act === 'unshare') {
+      const notes = await ref.collection('notes').get();
+      if (!confirm(`Stop sharing “${p.name}”?\n\nIt becomes a private folder again with all ${notes.size} quote${notes.size === 1 ? '' : 's'} in it, and the people you invited lose access.`)) return;
+      const mine = cloud.db.collection(`users/${uid}/notes`), me = authorFields();
+      for (let i = 0; i < notes.docs.length; i += 200) {
+        const b = cloud.db.batch();
+        notes.docs.slice(i, i + 200).forEach(d => { b.set(mine.doc(), { ...d.data(), ...me, folders: [p.name] }); b.delete(d.ref); });
+        await b.commit();
+      }
+      await ref.delete();
+      if (!savedFolders.includes(p.name)) savedFolders.push(p.name);
+      delete cloud.shared[p.id];
+      currentFolder = p.name; saveFolders(); renderList();
+      toast(`“${p.name}” is private again.`);
+      return;
+    }
     if (act === 'rename') {
       const name = (prompt('Rename this shared folder:', p.name) || '').trim().slice(0, 40);
       if (name && name !== p.name) await ref.update({ name });
@@ -3126,7 +3169,7 @@ $('#quickForm').onsubmit = ev => {
   saveLog(data, null).then(fresh => {
     toast(isShared(currentFolder) ? `Added to ${plName(currentFolder)}` : 'Logged.');
     if (fresh) afterNewLog(fresh);
-  }).catch(err => toast('Couldn’t save that: ' + (err.message || err)));
+  }).catch(err => cloudProblem('Couldn’t save that quote', err));
   $('#quickText').focus();
 };
 $('#brand').onclick = () => show('log');
