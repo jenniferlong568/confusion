@@ -138,6 +138,13 @@
   .dlg-head h3 { margin: 0; font-size: 18px; flex: 1; }
   .dlg-body { padding: 18px 22px; display: grid; gap: 14px; max-height: 70vh; overflow: auto; }
   .dlg-foot { padding: 14px 22px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; }
+  /* Entry form always fits the visible screen: only the middle scrolls, the Add buttons never slide off. */
+  #dlg { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow: hidden; }
+  #entryForm { display: flex; flex-direction: column; max-height: inherit; }
+  #entryForm .dlg-body { flex: 1 1 auto; min-height: 0; max-height: none; }
+  #entryForm .dlg-head, #entryForm .dlg-foot { flex: none; }
+  #dlg .dlg-head { gap: 8px; }
+  #saveTop { padding: 7px 16px; }
   label.f { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
   label.f span.hint { font-weight: 400; color: var(--muted); }
   .ctl textarea { resize: vertical; min-height: 60px; }
@@ -947,7 +954,7 @@
 <!-- ===================== ENTRY DIALOG ===================== -->
 <dialog id="dlg">
   <form method="dialog" id="entryForm">
-    <div class="dlg-head"><h3 id="dlgTitle">New log</h3><button class="btn ghost" value="cancel" formnovalidate>✕</button></div>
+    <div class="dlg-head"><h3 id="dlgTitle">New log</h3><button class="btn primary" id="saveTop" value="save">Add</button><button class="btn ghost" value="cancel" formnovalidate>✕</button></div>
     <div class="dlg-body">
       <p class="hint-top" id="dlgIntro" hidden>It’s in the web. Add a few details so it links up with the rest.</p>
       <div class="f" style="display:grid; gap:6px; font-size:13px; font-weight:600">What is it?
@@ -1703,6 +1710,7 @@ function openDialog(e, asDetails, draft) {
   $('#dlgIntro').hidden = !(asDetails || draft);
   $('#cancelEntry').textContent = asDetails ? 'Skip' : 'Cancel';
   $('#saveEntry').textContent = asDetails ? 'Save details' : e ? 'Save' : draft ? 'Add it' : 'Add quote';
+  $('#saveTop').textContent = asDetails || e ? 'Save' : 'Add';
   setKind(e?.kind || 'quote');
   needKind = !!draft;
   if (needKind) document.querySelectorAll('#kindSeg button').forEach(b => b.classList.remove('on'));
@@ -1722,9 +1730,9 @@ function openDialog(e, asDetails, draft) {
 }
 $('#newBtn').onclick = () => openDialog();
 document.querySelectorAll('#kindSeg button').forEach(b => b.addEventListener('click', () => { needKind = false; }));
-$('#saveEntry').addEventListener('click', ev => {
+['#saveEntry', '#saveTop'].forEach(id => $(id).addEventListener('click', ev => {
   if (needKind) { ev.preventDefault(); toast('First pick: is it a quote, a situation or a sight?'); $('#kindSeg button').focus(); }
-});
+}));
 $('#dlg').addEventListener('close', () => {
   const pending = detailsFor; detailsFor = null;
   const draft = quickDraft; quickDraft = null; needKind = false;
