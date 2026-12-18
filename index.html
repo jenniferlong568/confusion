@@ -620,9 +620,30 @@
   .share-switch.on .knob { left: 21px; }
   .share-switch:disabled { opacity: .6; cursor: progress; }
   .cloud-warn { background: #fff4e5; border: 1px solid #e8b96a; color: #6b3d00; border-radius: 12px; padding: 10px 12px; margin-top: 12px; font-size: 13px; line-height: 1.45; }
+  .pl-row { display: flex; align-items: center; gap: 2px; min-width: 0; }
+  .pl-row .pl-item { flex: 1; min-width: 0; }
+  .pl-more { flex: none; width: 30px; height: 30px; border: 0; background: none; border-radius: 50%; font-size: 18px; color: var(--muted); cursor: pointer; opacity: .55; }
+  .pl-row:hover .pl-more, .pl-more:focus-visible { opacity: 1; }
+  .pl-more:hover { background: rgba(31,59,31,.08); color: var(--green); }
+  @media (max-width: 820px) { .pl-row { flex: none; } .pl-row .pl-item { flex: none; } .pl-more { display: none; } }
+  .pick-list { display: grid; gap: 6px; max-height: 52vh; overflow: auto; }
+  .pick-row { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: #faf6ee; cursor: pointer; }
+  .pick-row:hover { background: #f3ecdd; }
+  .pick-row input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--green); flex: none; }
+  .pick-text { display: block; font-size: 15px; line-height: 1.4; }
+  .pick-in { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
+  /* The smiling log, cut out of its photo, standing along the left side. */
+  .side-log { display: none; }
+  @media (min-width: 900px) {
+    body { --log-h: min(86vh, 834px); padding-left: calc(var(--log-h) * .246 + 28px); }
+    .side-log { display: block; position: fixed; left: 14px; bottom: 0; height: var(--log-h); width: auto; pointer-events: none; z-index: 2; filter: drop-shadow(0 6px 14px rgba(40,30,15,.25)); }
+    .brand-logo { display: none; }
+  }
+  body .brand-logo { object-fit: contain !important; border-radius: 0 !important; box-shadow: none !important; width: 48px !important; height: 44px !important; }
 </style>
 </head>
 <body>
+<img class="side-log" src="log-side.png" alt="">
 
 <header>
   <div class="bar">
@@ -963,6 +984,19 @@
   </form>
 </dialog>
 
+<!-- ===================== ADD QUOTES YOU HAVE ===================== -->
+<dialog id="pickdlg">
+  <form method="dialog">
+    <div class="dlg-head"><h3 id="pickTitle">Add quotes</h3><button class="btn ghost" value="cancel" formnovalidate>✕</button></div>
+    <div class="dlg-body">
+      <p class="hint" id="pickHint" style="margin:0 0 8px"></p>
+      <input type="search" id="pickSearch" placeholder="Search your quotes…" style="width:100%; margin-bottom:10px">
+      <div id="pickList" class="pick-list"></div>
+    </div>
+    <div class="dlg-foot"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="save" id="pickSave">Save</button></div>
+  </form>
+</dialog>
+
 <!-- ===================== ACCOUNT DIALOG ===================== -->
 <dialog id="adlg">
   <form method="dialog">
@@ -1146,6 +1180,8 @@ const isShared = f => typeof f === 'string' && f.startsWith('shared:');
 const sharedId = f => f.slice(7);
 const plName = f => isShared(f) ? (cloud.shared[sharedId(f)]?.name || 'Shared folder') : f;
 const sharedKeys = () => Object.values(cloud.shared).sort((a, b) => a.name.localeCompare(b.name)).map(p => 'shared:' + p.id);
+// Every folder, private and shared together, in name order.
+const folderKeys = () => [...allFolders(), ...sharedKeys()].sort((a, b) => plName(a).localeCompare(plName(b)));
 const plLabels = e => e.sharedPl ? [plName('shared:' + e.sharedPl)] : foldersOf(e);
 function allFolders() {
   const set = new Set(savedFolders);
@@ -1225,11 +1261,12 @@ function renderFolders() {
   const fs = allFolders(), sh = sharedKeys();
   if (currentFolder && !fs.includes(currentFolder) && !(isShared(currentFolder) && (sh.includes(currentFolder) || (cloud.on && !cloud.sharedLoaded)))) currentFolder = '';
   if (isShared(currentFolder) && !cloud.on) currentFolder = '';
-  const item = (v, cover, sub) => `<button type="button" class="pl-item${v === currentFolder ? ' on' : ''}" data-folder="${esc(v)}">
-      ${cover}<span class="txt"><span class="nm">${esc(v ? plName(v) : 'All quotes')}</span><span class="sb">${sub} · ${plCount(v)}</span></span></button>`;
+  const item = (v, cover, sub) => `<div class="pl-row"><button type="button" class="pl-item${v === currentFolder ? ' on' : ''}" data-folder="${esc(v)}">
+      ${cover}<span class="txt"><span class="nm">${esc(v ? plName(v) : 'All quotes')}</span><span class="sb">${sub} · ${plCount(v)}</span></span></button>${v ? `<button type="button" class="pl-more" data-fmenu="${esc(v)}" aria-label="Folder options">⋯</button>` : ''}</div>`;
   $('#plList').innerHTML = item('', '<span class="cover all">“</span>', 'Everything') +
-    fs.map(f => item(f, `<span class="cover" style="${coverStyle(f)}">${esc(initial(f))}</span>`, 'Folder')).join('') +
-    sh.map(f => item(f, `<span class="cover shared" style="${coverStyle(f)}">${esc(initial(f))}<i>👥</i></span>`, 'Shared')).join('');
+    folderKeys().map(f => isShared(f)
+      ? item(f, `<span class="cover shared" style="${coverStyle(f)}">${esc(initial(f))}<i>👥</i></span>`, 'Shared')
+      : item(f, `<span class="cover" style="${coverStyle(f)}">${esc(initial(f))}</span>`, 'Folder')).join('');
   const n = plCount(currentFolder), shp = isShared(currentFolder) ? cloud.shared[sharedId(currentFolder)] : null;
   const owner = shp && shp.owner === cloud.user?.uid;
   const people = shp ? Object.values(shp.memberNames || {}) : [];
@@ -1244,7 +1281,8 @@ function renderFolders() {
         <button type="button" class="share-switch${shp ? ' on' : ''}" role="switch" aria-checked="${!!shp}" data-fact="${shp ? (owner ? 'unshare' : 'leave') : 'share'}" ${shp && !owner ? 'title="Leave this shared folder"' : ''}>
           <span class="sw"><span class="knob"></span></span><span>${shp ? (owner ? 'Shared with a group' : 'Shared with you') : 'Share with a group'}</span>
         </button>
-        ${shp ? `<button type="button" class="btn primary" data-fact="invite">👥 Invite people</button>` : ''}
+        <button type="button" class="btn primary" data-fact="pick">＋ Add quotes you have</button>
+        ${shp ? `<button type="button" class="btn" data-fact="invite">👥 Invite people</button>` : ''}
         ${!shp || owner ? `<button type="button" class="btn" data-fact="rename">Rename</button><button type="button" class="btn ghost" data-fact="delete">Delete folder</button>` : ''}
       </div>` : ''}
     </div>`;
@@ -1294,10 +1332,11 @@ async function shareFolder(name) {
     return;
   }
   const list = entries.filter(e => !e.sharedPl && foldersOf(e).includes(name));
-  if (!confirm(`Share “${name}” with a group?\n\n${list.length ? `Its ${list.length} quote${list.length === 1 ? '' : 's'} will move into the shared folder. ` : ''}You’ll get an invite link, and everyone who joins can see the folder and add quotes to it. Your other folders stay private.`)) return;
+  if (!confirm(`Share “${name}” with a group?\n\nThis same folder becomes shared${list.length ? `, with its ${list.length} quote${list.length === 1 ? '' : 's'} still in it` : ''}. You’ll get an invite link, and everyone who joins can see it and add quotes. Your other folders stay private.`)) return;
   try {
     const me = authorFields(), ref = cloud.db.collection('playlists').doc();
     await ref.set({ name, owner: me.authorUid, members: [me.authorUid], memberNames: { [me.authorUid]: me.authorName }, created: Date.now() });
+    try {
     for (let i = 0; i < list.length; i += 200) {
       const b = cloud.db.batch();
       for (const e of list.slice(i, i + 200)) {
@@ -1307,6 +1346,11 @@ async function shareFolder(name) {
         if (left.length) b.update(noteRef(e), { folders: left }); else b.delete(noteRef(e));
       }
       await b.commit();
+    }
+    } catch (err) {
+      // Put things back: drop the half-made shared copy so the folder stays as it was.
+      try { const made = await ref.collection('notes').get(); const b = cloud.db.batch(); made.docs.forEach(d => b.delete(d.ref)); await b.commit(); await ref.delete(); } catch {}
+      throw err;
     }
     savedFolders = savedFolders.filter(f => f !== name);
     cloud.shared[ref.id] ||= { id: ref.id, name, owner: me.authorUid, members: [me.authorUid], memberNames: { [me.authorUid]: me.authorName } };
@@ -1328,10 +1372,17 @@ $('#plList').onclick = ev => {
   if (matchMedia('(max-width: 820px)').matches) $('#plHero').scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 $('#plHero').onclick = async ev => {
-  const act = ev.target.closest('button[data-fact]')?.dataset.fact; if (!act) return;
-  const old = currentFolder;
+  const b = ev.target.closest('button[data-fact]'); if (!b) return;
+  b.disabled = true;
+  try { await folderAction(b.dataset.fact, currentFolder); } finally { b.disabled = false; }
+};
+// Rename, share, delete or fill one folder (`key` is a folder name or "shared:<id>").
+async function folderAction(act, key) {
+  if (act === 'pick') return openPicker(key);
+  if (key !== currentFolder) { currentFolder = key; saveFolders(); renderList(); }
+  const old = key;
   if (isShared(old)) return sharedAction(act, cloud.shared[sharedId(old)]);
-  if (act === 'share') { const b = ev.target.closest('button'); b.disabled = true; try { await shareFolder(old); } finally { b.disabled = false; } return; }
+  if (act === 'share') return shareFolder(old);
   if (act === 'rename') {
     const name = (prompt('Rename this folder:', old) || '').trim().slice(0, 40);
     if (!name || name === old) return;
@@ -1346,7 +1397,78 @@ $('#plHero').onclick = async ev => {
     currentFolder = ''; saveFolders();
     await moveFolder(old, '');
   }
-};
+}
+// The ⋯ next to each folder in the list.
+$('#plList').addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-fmenu]'); if (!b) return;
+  ev.stopPropagation();
+  const key = b.dataset.fmenu, p = isShared(key) ? cloud.shared[sharedId(key)] : null, owner = p && p.owner === cloud.user?.uid;
+  closeMenu();
+  const m = document.createElement('div'); m.className = 'menu';
+  m.innerHTML = `<h4>${esc(plName(key))}</h4>
+    <button data-a="pick">＋ Add quotes you have</button>
+    ${p ? `<button data-a="invite">👥 Invite people</button>` : `<button data-a="share">👥 Share with a group</button>`}
+    ${!p || owner ? `<button data-a="rename">✎ Rename</button>` : ''}
+    ${p ? (owner ? `<button data-a="unshare">Stop sharing</button>` : `<button data-a="leave">Leave folder</button>`) : ''}
+    ${!p || owner ? `<hr><button data-a="delete">Delete folder</button>` : ''}`;
+  document.body.appendChild(m);
+  const r = b.getBoundingClientRect();
+  m.style.top = Math.min(scrollY + r.bottom + 4, scrollY + innerHeight - m.offsetHeight - 8) + 'px';
+  m.style.left = Math.max(8, Math.min(scrollX + r.left, scrollX + innerWidth - m.offsetWidth - 8)) + 'px';
+  m.onclick = ev2 => { const a = ev2.target.closest('button[data-a]'); if (!a) return; closeMenu(); folderAction(a.dataset.a, key); };
+}, true);
+/* ---------- Add quotes you already have to a folder ---------- */
+let pickFor = '', picked = new Set();
+function openPicker(key) {
+  pickFor = key;
+  const shared = isShared(key);
+  const pool = entries.filter(e => !e.sharedPl && canEdit(e));
+  picked = new Set(shared ? [] : pool.filter(e => foldersOf(e).includes(key)).map(e => e.id));
+  $('#pickTitle').textContent = `Add quotes to ${plName(key)}`;
+  $('#pickHint').textContent = shared
+    ? 'Tick quotes to copy into this shared folder. Everyone in it will see them; your own copy stays where it is.'
+    : 'Tick every quote that belongs in this folder. A quote can be in as many folders as you like.';
+  $('#pickSearch').value = '';
+  renderPicker();
+  $('#pickdlg').showModal();
+}
+function renderPicker() {
+  const q = $('#pickSearch').value.trim().toLowerCase();
+  const pool = entries.filter(e => !e.sharedPl && canEdit(e))
+    .filter(e => !q || [e.text, e.who, e.where, ...foldersOf(e)].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => (b.created || 0) - (a.created || 0));
+  $('#pickList').innerHTML = pool.length ? pool.map(e => `<label class="pick-row">
+      <input type="checkbox" data-id="${e.id}"${picked.has(e.id) ? ' checked' : ''}>
+      <span><span class="pick-text">${esc(displayText(e))}</span>${foldersOf(e).length ? `<span class="pick-in">In: ${esc(foldersOf(e).join(', '))}</span>` : ''}</span>
+    </label>`).join('') : `<p class="hint">${q ? 'No matches.' : 'You don’t have any quotes of your own yet.'}</p>`;
+}
+$('#pickSearch').oninput = renderPicker;
+$('#pickList').onchange = ev => { const c = ev.target.closest('input[data-id]'); if (c) c.checked ? picked.add(c.dataset.id) : picked.delete(c.dataset.id); };
+$('#pickdlg').addEventListener('close', async () => {
+  if ($('#pickdlg').returnValue !== 'save') return;
+  const key = pickFor, pool = entries.filter(e => !e.sharedPl && canEdit(e));
+  if (isShared(key)) {
+    const list = pool.filter(e => picked.has(e.id));
+    try {
+      for (const e of list) { const { id, sharedPl, folders, authorUid, authorName, authorPhoto, ...rest } = e; await saveLog({ ...rest }, null, key); }
+      if (list.length) toast(`Added ${list.length} quote${list.length === 1 ? '' : 's'} to ${plName(key)}`);
+    } catch (err) { cloudProblem('Couldn’t add those quotes', err); }
+    return;
+  }
+  const changes = pool.map(e => {
+    const has = foldersOf(e).includes(key), want = picked.has(e.id);
+    return has === want ? null : [e, want ? [...foldersOf(e), key] : foldersOf(e).filter(f => f !== key)];
+  }).filter(Boolean);
+  if (!changes.length) return;
+  if (cloud.on) {
+    try { await Promise.all(changes.map(([e, list]) => noteRef(e).update({ folders: list }))); }
+    catch (err) { cloudProblem('Couldn’t change those folders', err); return; }
+  } else { changes.forEach(([e, list]) => { e.folders = list; }); persist(); }
+  renderList();
+  const added = changes.filter(([e, l]) => l.includes(key)).length, removed = changes.length - added;
+  toast([added && `Added ${added}`, removed && `removed ${removed}`].filter(Boolean).join(', ') + ` in ${key}`);
+});
+
 // Set which folders one quote is in.
 async function setNoteFolders(e, list) {
   if (cloud.on) {
@@ -1428,10 +1550,12 @@ function openMenu(e, anchor) {
   closeMenu();
   const m = document.createElement('div'); m.className = 'menu';
   const mine = canEdit(e), fs = allFolders(), inF = foldersOf(e), sh = sharedKeys();
-  m.innerHTML = (mine && !e.sharedPl ? `<h4>Add to folder</h4>` +
-      fs.map(f => `<button data-m="toggle" data-f="${esc(f)}">${inF.includes(f) ? '✓' : '<span style="width:.8em;display:inline-block"></span>'} ${esc(f)}</button>`).join('') +
+  const blank = '<span style="width:.8em;display:inline-block"></span>';
+  m.innerHTML = (mine && !e.sharedPl ? `<h4>Folders (tap to add or remove)</h4>` +
+      folderKeys().map(f => isShared(f)
+        ? `<button data-m="share" data-k="${esc(f)}">${blank} 👥 ${esc(plName(f))}</button>`
+        : `<button data-m="toggle" data-f="${esc(f)}">${inF.includes(f) ? '✓' : blank} ${esc(f)}</button>`).join('') +
       `<button data-m="newpl">+ New folder</button><hr>` : '') +
-    (!e.sharedPl && sh.length ? `<h4>Share to</h4>` + sh.map(k => `<button data-m="share" data-k="${esc(k)}">👥 ${esc(plName(k))}</button>`).join('') + '<hr>' : '') +
     (mine ? `<button data-m="edit">Edit</button>` : '') +
     `<button data-m="text">Text it</button><button data-m="mob">Mobilize</button>` +
     (mine ? `<hr><button data-m="del">Delete quote</button>` : '');
@@ -1459,7 +1583,7 @@ function openMenu(e, anchor) {
     if (act === 'del' && confirm('Delete this quote?')) removeLog(e);
   };
 }
-document.addEventListener('click', ev => { if (!ev.target.closest('.menu, .more')) closeMenu(); });
+document.addEventListener('click', ev => { if (!ev.target.closest('.menu, .more, .pl-more')) closeMenu(); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeMenu(); });
 $('#search').oninput = renderList;$('#search').oninput = renderList;
 
@@ -1564,7 +1688,7 @@ $('#dlg').addEventListener('close', () => {
 });
 // Where a quote lives in the cloud: your private log, or a shared folder.
 function noteRef(e) {
-  return e.sharedPl ? cloud.db.doc(`playlists/${e.sharedPl}/quotes/${e.id}`) : cloud.db.doc(`users/${cloud.user.uid}/quotes/${e.id}`);
+  return e.sharedPl ? cloud.db.doc(`playlists/${e.sharedPl}/notes/${e.id}`) : cloud.db.doc(`users/${cloud.user.uid}/notes/${e.id}`);
 }
 // Save to this device, or to your account when signed in. Resolves to the new quote (or null for an edit).
 // `into` forces a shared folder key; otherwise a new quote goes into the open shared folder, if any.
@@ -2188,7 +2312,7 @@ function buildSong(e, gk, seed, tempo) {
       const start = bar * 4 * beat, slots = barsN * 4;
       syl.forEach((v, j) => {
         const pos = j * step, dur = j === syl.length - 1 ? Math.min(2, slots - pos) : step;
-        quotes.push({ t: start + pos * beat, d: Math.max(0.12, dur * beat * 0.92), midi: midiOf(degs[j]) , vowel: v });
+        notes.push({ t: start + pos * beat, d: Math.max(0.12, dur * beat * 0.92), midi: midiOf(degs[j]) , vowel: v });
       });
       idxs.push(lines.length);
       lines.push({ text, start, end: (bar + barsN) * 4 * beat });
@@ -2262,7 +2386,7 @@ function scheduleSong(ac, song, t0) {
   const G = song.genre, B = song.beat, nb = noiseBuf(ac);
   const comp = ac.createDynamicsCompressor(), out = ac.createGain();
   out.gain.value = 0.7; out.connect(comp); comp.connect(ac.destination);
-  for (const n of song.quotes) sing(ac, out, t0 + n.t, n.d, m2f(n.midi), n.vowel);
+  for (const n of song.notes) sing(ac, out, t0 + n.t, n.d, m2f(n.midi), n.vowel);
   song.chords.forEach((deg, b) => {
     const bt = t0 + b * 4 * B, triad = [deg, deg + 2, deg + 4].map(d => song.midiOf(d) - 12), root = song.midiOf(deg) - 24;
     if (G.keys === 'pad') triad.forEach(m => tone(ac, out, bt, 4 * B, m2f(m), 'sawtooth', 0.035, 0.2, 0.3, 1400));
