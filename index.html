@@ -6,14 +6,13 @@
 <meta name="theme-color" content="#fffdf9">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
-<meta property="og:image" content="icon-512.png">
+<meta property="og:image" content="https://jenniferlong568.github.io/confusion/icon-512.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fun Log">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta property="og:title" content="Something confusing happened 🤔">
-<meta property="og:description" content="Made with Fun Log.">
+<meta property="og:title" content="Fun Log">
 <meta name="description" content="Log the confusing moments, then turn them into something you can send.">
 <title>Fun Log</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -632,6 +631,22 @@
   .pick-row input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--green); flex: none; }
   .pick-text { display: block; font-size: 15px; line-height: 1.4; }
   .pick-in { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
+  body.invited main { visibility: hidden; }
+  dialog.ask { max-width: 400px; width: calc(100vw - 32px); }
+  .ask-body { display: grid; gap: 14px; padding: 22px; }
+  .ask-text { margin: 0; padding: 12px 14px; background: #faf6ee; border-radius: 12px; font-size: 15px; line-height: 1.45; }
+  .ask-step { display: grid; gap: 12px; }
+  .ask-step h3 { margin: 0; font-size: 19px; color: var(--green); }
+  .ask-step input { width: 100%; padding: 12px 14px; font-size: 16px; }
+  .ask-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ask-btns .btn { flex: 1; padding: 12px; font-size: 15px; }
+  dialog.inv { max-width: 380px; width: calc(100vw - 32px); }
+  .inv-body { display: grid; gap: 12px; justify-items: center; text-align: center; padding: 28px 24px 22px; }
+  .inv-logo { width: 84px; height: 78px; object-fit: contain; }
+  .inv-body h3 { margin: 0; font-size: 21px; color: var(--green); }
+  .inv-body p { margin: 0; line-height: 1.45; }
+  .inv-google { width: 100%; padding: 14px; font-size: 16px; }
+  .inv-later { border: 0; background: none; color: var(--muted); text-decoration: underline; cursor: pointer; font-size: 14px; }
   /* The smiling log, cut out of its photo, standing along the left side. */
   .side-log { display: none; }
   @media (min-width: 900px) {
@@ -655,7 +670,7 @@
     </nav>
     <button class="btn account" id="accountBtn" hidden>Sign in</button>
     <button class="btn bell" id="textBtn" title="Text groups" aria-label="Text groups">💬</button>
-    <button class="btn bell" id="bellBtn" title="Morning notifications" aria-label="Morning notifications">🔔</button>
+    <button class="btn bell" id="bellBtn" title="Fun Log every morning" aria-label="Fun Log every morning">🔔</button>
   </div>
 </header>
 
@@ -997,6 +1012,35 @@
   </form>
 </dialog>
 
+<!-- ===================== QUICK LOG FOLLOW-UP ===================== -->
+<dialog id="askdlg" class="ask">
+  <div class="ask-body">
+    <p class="ask-text" id="askText"></p>
+    <div id="askStep1" class="ask-step">
+      <h3>Is this a quote?</h3>
+      <div class="ask-btns"><button type="button" class="btn primary" id="askYes">Yes, someone said it</button><button type="button" class="btn" id="askNo">No</button></div>
+    </div>
+    <div id="askStep2" class="ask-step" hidden>
+      <h3>Who said it?</h3>
+      <input id="askWho" placeholder="A stranger, my uncle, Sam…" autocomplete="off" maxlength="80">
+      <div class="ask-btns"><button type="button" class="btn primary" id="askSave">Save</button><button type="button" class="btn ghost" id="askSkip">Skip</button></div>
+    </div>
+  </div>
+</dialog>
+
+<!-- ===================== INVITE WELCOME ===================== -->
+<dialog id="invdlg" class="inv">
+  <div class="inv-body">
+    <img src="logo.png" alt="" class="inv-logo">
+    <h3 id="invTitle">You’re invited to a shared folder</h3>
+    <p>Sign in with Google to see the quotes in this folder and add your own.</p>
+    <button type="button" class="btn primary inv-google" data-inv="google">Continue with Google</button>
+    <button type="button" class="btn ghost" data-inv="email">Use email instead</button>
+    <button type="button" class="inv-later" data-inv="later">Not now, just look around</button>
+    <p class="hint">Without signing in you’ll only see Fun Log’s example quotes, not the folder you were invited to.</p>
+  </div>
+</dialog>
+
 <!-- ===================== ACCOUNT DIALOG ===================== -->
 <dialog id="adlg">
   <form method="dialog">
@@ -1028,17 +1072,17 @@
         <strong>Send automatically with Apple Shortcuts</strong>
         <p>For iPhone and Mac. Each new log goes straight to your group chat without tapping Send.</p>
         <label class="check" style="display:flex; gap:8px; align-items:center; font-size:14px"><input type="checkbox" id="tAuto" style="accent-color:var(--blue)"> Send new logs automatically</label>
-        <label class="f">Shortcut name <input id="tShortcut" value="Confusion"></label>
+        <label class="f">Shortcut name <input id="tShortcut" value="Fun Log"></label>
         <details class="how">
           <summary>How to set up the Shortcut (2 minutes)</summary>
           <ol class="steps">
-            <li>Open the <b>Shortcuts</b> app and make a new shortcut. Name it exactly <b id="tNameEcho">Confusion</b>.</li>
+            <li>Open the <b>Shortcuts</b> app and make a new shortcut. Name it exactly <b id="tNameEcho">Fun Log</b>.</li>
             <li>Add the <b>Send Message</b> action.</li>
             <li>Set the message to <b>Shortcut Input</b>, and the recipients to your group chat or the people in your group.</li>
             <li>Expand <b>Send Message</b> and turn off <b>Show When Run</b>, so it sends without asking.</li>
             <li>Come back here and press <b>Test the Shortcut</b>. The first time, Shortcuts asks permission. Choose <b>Always Allow</b>.</li>
           </ol>
-          <p style="margin-top:8px">On iPhone, Confusion has to be opened from a web address rather than a file on your computer.</p>
+          <p style="margin-top:8px">On iPhone, Fun Log has to be opened from a web address rather than a file on your computer.</p>
         </details>
         <div><button type="button" class="btn" id="tTest">Test the Shortcut</button></div>
       </div>
@@ -1067,18 +1111,18 @@
 <!-- ===================== MORNING DIALOG ===================== -->
 <dialog id="mdlg">
   <form method="dialog">
-    <div class="dlg-head"><h3>Morning confusion</h3><button class="btn ghost" value="cancel">✕</button></div>
+    <div class="dlg-head"><h3>Fun Log</h3><button class="btn ghost" value="cancel">✕</button></div>
     <div class="dlg-body">
       <p class="mood-note" style="margin:0; font-size:14px">Each morning, one of your logged moments comes back to you. Every log shows up once before any repeats.</p>
       <label class="f">What time? <input type="time" id="mTime" value="08:00"></label>
       <div class="opt">
         <strong>Browser notification</strong>
-        <p>Pops up at your time while Confusion is open in a tab. If you missed it, it arrives the next time you open the app.</p>
+        <p>Pops up at your time while Fun Log is open in a tab. If you missed it, it arrives the next time you open the app.</p>
         <div class="inline"><button type="button" class="btn primary" id="mOn">Turn on</button><span class="mood-note" id="mStatus"></span></div>
       </div>
       <div class="opt">
         <strong>Calendar alerts</strong>
-        <p>Works even when the app is closed, including on your phone. Downloads a calendar file with a different confusion for each of the next 30 mornings. Open it to add them to Apple, Google or Outlook Calendar.</p>
+        <p>Works even when the app is closed, including on your phone. Downloads a calendar file with a different quote for each of the next 30 mornings. Open it to add them to Apple, Google or Outlook Calendar.</p>
         <div class="inline"><button type="button" class="btn" id="mIcs">Add to calendar (.ics)</button></div>
       </div>
       <div><button type="button" class="btn ghost" id="mTest">Send me today’s now</button></div>
@@ -1360,7 +1404,7 @@ async function shareFolder(name) {
   } catch (err) { cloudProblem('Couldn’t share that folder', err); }
 }
 async function invite(id, name) {
-  const url = SITE.split('#')[0] + '#join=' + id;
+  const url = SITE.split('#')[0] + '#join=' + id + '&n=' + encodeURIComponent(name);
   const text = `Join my “${name}” folder on Fun Log`;
   if (navigator.share) { try { await navigator.share({ title: 'Fun Log', text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(url); toast('Invite link copied. Send it to your group.'); }
@@ -1647,15 +1691,22 @@ $('#plPick').onclick = ev => {
   renderPlPick();
 };
 let detailsFor = null; // a log just typed on the home page, waiting for its details
-function openDialog(e, asDetails) {
+let quickDraft = null;   // text typed in the home box, not added until this dialog is saved
+let needKind = false;    // quick add: you must pick Quote / Situation / Sight first
+const DETAILS_INTRO = $('#dlgIntro').textContent;
+function openDialog(e, asDetails, draft) {
   editing = e || null;
   detailsFor = asDetails ? e : null;
-  $('#dlgTitle').textContent = asDetails ? 'Add the details' : e ? 'Edit quote' : 'New quote';
-  $('#dlgIntro').hidden = !asDetails;
+  quickDraft = draft || null;
+  $('#dlgTitle').textContent = draft ? 'Quote or situation?' : asDetails ? 'Add the details' : e ? 'Edit quote' : 'New quote';
+  $('#dlgIntro').textContent = draft ? 'Pick what it is, then fill in any details you like. Only the words are required.' : DETAILS_INTRO;
+  $('#dlgIntro').hidden = !(asDetails || draft);
   $('#cancelEntry').textContent = asDetails ? 'Skip' : 'Cancel';
-  $('#saveEntry').textContent = asDetails ? 'Save details' : e ? 'Save' : 'Add quote';
+  $('#saveEntry').textContent = asDetails ? 'Save details' : e ? 'Save' : draft ? 'Add it' : 'Add quote';
   setKind(e?.kind || 'quote');
-  $('#fText').value = e?.text || '';
+  needKind = !!draft;
+  if (needKind) document.querySelectorAll('#kindSeg button').forEach(b => b.classList.remove('on'));
+  $('#fText').value = draft || e?.text || '';
   $('#fWho').value = e?.who || '';
   $('#fDate').value = e?.date || '';
   $('#fWhere').value = e?.where || '';
@@ -1667,12 +1718,21 @@ function openDialog(e, asDetails) {
   formReasons = new Set(e?.reasons || []);
   renderReasons();
   $('#dlg').showModal();
-  setTimeout(() => (asDetails ? (KIND_FIELDS[formKind].who ? $('#fWho') : $('#fWhere')) : $('#fText')).focus(), 50);
+  setTimeout(() => (draft ? $('#kindSeg button') : asDetails ? (KIND_FIELDS[formKind].who ? $('#fWho') : $('#fWhere')) : $('#fText')).focus(), 50);
 }
 $('#newBtn').onclick = () => openDialog();
+document.querySelectorAll('#kindSeg button').forEach(b => b.addEventListener('click', () => { needKind = false; }));
+$('#saveEntry').addEventListener('click', ev => {
+  if (needKind) { ev.preventDefault(); toast('First pick: is it a quote, a situation or a sight?'); $('#kindSeg button').focus(); }
+});
 $('#dlg').addEventListener('close', () => {
   const pending = detailsFor; detailsFor = null;
-  if ($('#dlg').returnValue !== 'save') { if (pending) afterNewLog(pending); return; }
+  const draft = quickDraft; quickDraft = null; needKind = false;
+  if ($('#dlg').returnValue !== 'save') {
+    if (pending) afterNewLog(pending);
+    if (draft && !$('#quickText').value) { $('#quickText').value = draft; $('#quickText').focus(); } // cancelled: nothing added, keep the words
+    return;
+  }
   const data = {
     kind: formKind, text: $('#fText').value.trim(), who: formKind === 'sight' ? '' : $('#fWho').value.trim(), date: $('#fDate').value,
     where: $('#fWhere').value.trim(), context: $('#fContext').value.trim(), wonder: $('#fWonder').value.trim(),
@@ -2131,7 +2191,7 @@ function drawPoster(ctx, W, H, e, o) {
   ctx.textAlign = o.align === 'left' ? 'left' : o.align === 'right' ? 'right' : 'center';
   ctx.textBaseline = 'middle'; ctx.fillStyle = fg;
   ctx.globalAlpha = 0.85; ctx.font = `700 ${W * 0.022}px Inter, sans-serif`; ctx.letterSpacing = `${W * 0.005}px`;
-  ctx.fillText('CONFUSION', ax, pad);
+  ctx.fillText('FUN LOG', ax, pad);
   ctx.letterSpacing = '0px'; ctx.globalAlpha = 1;
   drawAttrib(ctx, W, e, o, H - pad * 1.05, fg);
   if (img && P.credit) {
@@ -2645,19 +2705,19 @@ $('#copyBtn').onclick = () => withBusy(async () => {
   } catch { toast('This browser blocked copying. Try Save instead.'); }
 });
 /* ---------- Old shared links (#v=…) still open in the viewer below ---------- */
-const SITE = /^https?:/.test(location.protocol) ? location.origin + location.pathname : 'https://jenniferlong568.github.io/confusion/';
+// Links people open on their phones always go to the live site, even when made from a local copy.
+const SITE = 'https://jenniferlong568.github.io/confusion/';
 const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
 
 $('#shareBtn').onclick = () => withBusy(async () => {
   const e = currentEntry(), blob = await makeBlob();
   const file = new File([blob], fileName(), { type: blob.type });
-  const text = studio.make === 'song' ? songLyrics(currentSong()) : `${displayText(e)}${metaLine(e) ? '\n' + metaLine(e) : ''}\n\nLife: confusing, but better.`;
+  // Send only the picture (or song), with no caption or title.
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], text, title: 'From the Fun Log' }); } catch {}
+    try { await navigator.share({ files: [file] }); } catch {}
   } else {
     download(file, file.name);
-    try { await navigator.clipboard.writeText(text); } catch {}
-    toast('Sharing isn’t available here, so it’s saved and the caption is copied.');
+    toast('Sharing isn’t available here, so it’s saved instead.');
   }
 });
 
@@ -2681,7 +2741,7 @@ function notifyToday() {
   const e = pickForDay(new Date());
   if (!e || !('Notification' in window) || Notification.permission !== 'granted') return false;
   try {
-    const n = new Notification('Today’s quote', { body: displayText(e) + (metaLine(e) ? '\n' + metaLine(e) : ''), tag: 'lc-morning' });
+    const n = new Notification('Fun Log', { body: displayText(e) + (metaLine(e) ? '\n' + metaLine(e) : ''), tag: 'lc-morning' });
     n.onclick = () => { window.focus(); show('log'); flashEntry(e.id); n.close(); };
     return true;
   } catch { return false; }
@@ -2709,7 +2769,7 @@ function icsCalendar(days = 30) {
     out.push(cur); return out.join('\r\n');
   };
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Confusion//Morning confusion//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Morning confusion'];
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Fun Log//Fun Log//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Fun Log'];
   const first = new Date(); first.setHours(h, m, 0, 0);
   if (first < new Date()) first.setDate(first.getDate() + 1);
   for (let i = 0; i < days; i++) {
@@ -2717,9 +2777,9 @@ function icsCalendar(days = 30) {
     const end = new Date(s.getTime() + 10 * 60000), e = pickForDay(s);
     if (!e) break;
     const short = e.text.length > 60 ? e.text.slice(0, 57) + '…' : e.text;
-    const desc = [displayText(e), metaLine(e), e.context, e.wonder && '? ' + e.wonder, '', 'Life: confusing, but better.'].filter(x => x != null && x !== false).join('\n');
+    const desc = [displayText(e), metaLine(e), e.context, e.wonder && '? ' + e.wonder].filter(x => x != null && x !== false).join('\n');
     L.push('BEGIN:VEVENT', `UID:lc-${fmt(s)}-${e.id}@love-and-confusion`, `DTSTAMP:${stamp}`, `DTSTART:${fmt(s)}`, `DTEND:${fmt(end)}`,
-      `SUMMARY:${escI('Today’s quote: ' + short)}`, `DESCRIPTION:${escI(desc)}`,
+      `SUMMARY:${escI('Fun Log: ' + short)}`, `DESCRIPTION:${escI(desc)}`,
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0M', `DESCRIPTION:${escI(short)}`, 'END:VALARM', 'END:VEVENT');
   }
   L.push('END:VCALENDAR');
@@ -2744,12 +2804,12 @@ $('#mOn').onclick = async () => {
   if (perm === 'default') perm = await Notification.requestPermission();
   morning.on = perm === 'granted';
   saveMorning(); syncMorningDialog(); renderToday();
-  if (morning.on) toast(`Morning confusion is on for ${morning.time}.`);
+  if (morning.on) toast(`Fun Log will send you a quote at ${morning.time}.`);
 };
 $('#mIcs').onclick = () => {
   if (!entries.length) { toast('Log something first.'); return; }
-  download(new Blob([icsCalendar(30)], { type: 'text/calendar' }), 'morning-confusion.ics');
-  toast('Open the downloaded file to add 30 mornings of confusion to your calendar.');
+  download(new Blob([icsCalendar(30)], { type: 'text/calendar' }), 'fun-log.ics');
+  toast('Open the downloaded file to add 30 mornings of quotes to your calendar.');
 };
 $('#mTest').onclick = async () => {
   if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission();
@@ -2921,7 +2981,7 @@ function runScript() {
 $('#writeBtn').onclick = () => { scriptSeed = Math.floor(Math.random() * 1e6); runScript(); };
 $('#rewriteBtn').onclick = () => { scriptSeed = Math.floor(Math.random() * 1e6); runScript(); };
 $('#copyScriptBtn').onclick = async () => { try { await navigator.clipboard.writeText(lastScript); toast('Script copied'); } catch { toast('Copy blocked. Try Save.'); } };
-$('#saveScriptBtn').onclick = () => download(new Blob([lastScript], { type: 'text/plain' }), 'confusion-script.txt');
+$('#saveScriptBtn').onclick = () => download(new Blob([lastScript], { type: 'text/plain' }), 'fun-log-script.txt');
 $('#shareScriptBtn').onclick = async () => {
   if (navigator.share) { try { await navigator.share({ title: 'A script from the Fun Log', text: lastScript }); } catch {} }
   else { try { await navigator.clipboard.writeText(lastScript); toast('Sharing isn’t available here, so the script is copied instead.'); } catch {} }
@@ -2932,7 +2992,7 @@ $('#shareScriptBtn').onclick = async () => {
    ========================================================= */
 const TKEY = 'love-and-confusion.text';
 let tcfg = (() => {
-  const d = { groups: [], ask: true, only: [], auto: { on: false, shortcut: 'Confusion' } };
+  const d = { groups: [], ask: true, only: [], auto: { on: false, shortcut: 'Fun Log' } };
   try { const s = JSON.parse(localStorage.getItem(TKEY) || '{}'); return { ...d, ...s, auto: { ...d.auto, ...(s.auto || {}) } }; } catch { return d; }
 })();
 function saveText() { try { localStorage.setItem(TKEY, JSON.stringify(tcfg)); } catch {} }
@@ -2947,10 +3007,10 @@ function smsHref(to, body) {
   return `sms:${to.join(',')}?body=${b}`;
 }
 function shortcutHref(body) {
-  return `shortcuts://run-shortcut?name=${encodeURIComponent(tcfg.auto.shortcut || 'Confusion')}&input=text&text=${encodeURIComponent(body)}`;
+  return `shortcuts://run-shortcut?name=${encodeURIComponent(tcfg.auto.shortcut || 'Fun Log')}&input=text&text=${encodeURIComponent(body)}`;
 }
 function msgFor(e) {
-  return `${displayText(e)}\n\nAdd yours to the Fun Log: ${SITE}`;
+  return displayText(e);
 }
 const matchesFilter = e => !tcfg.only.length || (e.reasons || []).some(r => tcfg.only.includes(r));
 
@@ -3005,7 +3065,7 @@ function openTextSettings() {
   $('#tAsk').checked = tcfg.ask;
   $('#tAuto').checked = tcfg.auto.on;
   $('#tShortcut').value = tcfg.auto.shortcut;
-  $('#tNameEcho').textContent = tcfg.auto.shortcut || 'Confusion';
+  $('#tNameEcho').textContent = tcfg.auto.shortcut || 'Fun Log';
   if (!tcfg.groups.length) { tcfg.groups.push({ id: uid(), name: '', to: '' }); renderGroupRows(); }
   $('#tdlg').showModal();
 }
@@ -3033,9 +3093,9 @@ $('#tAuto').onchange = ev => {
   tcfg.auto.on = ev.target.checked; saveText();
   if (tcfg.auto.on && !IS_APPLE) toast('Shortcuts only work on iPhone, iPad and Mac.');
 };
-$('#tShortcut').oninput = ev => { tcfg.auto.shortcut = ev.target.value.trim(); $('#tNameEcho').textContent = tcfg.auto.shortcut || 'Confusion'; saveText(); };
+$('#tShortcut').oninput = ev => { tcfg.auto.shortcut = ev.target.value.trim(); $('#tNameEcho').textContent = tcfg.auto.shortcut || 'Fun Log'; saveText(); };
 $('#tTest').onclick = () => {
-  location.href = shortcutHref('Testing Confusion 🤔 If you got this, the Shortcut works.');
+  location.href = shortcutHref('Testing Fun Log. If you got this, the Shortcut works.');
   toast('Opening Shortcuts…');
 };
 $('#tdlg').addEventListener('close', () => {
@@ -3084,6 +3144,7 @@ async function initCloud() {
       cloud.user = u;
       u ? startCloud() : stopCloud();
       renderAccount();
+      if (!u && sessionStorage.getItem(JKEY)) showInvite();
     });
   } catch (err) { console.error(err); toast('Couldn’t reach your account. Quotes are still saved on this device.'); }
 }
@@ -3159,23 +3220,41 @@ async function cloudAddMany(list) {
   }
 }
 /* ---------- Joining a shared folder from an invite link (#join=<id>) ---------- */
-const JKEY = 'funlog.join';
+const JKEY = 'funlog.join', JNAME = 'funlog.joinName';
 function readJoinHash() {
-  const m = location.hash.match(/^#join=([A-Za-z0-9]{10,40})$/);
+  const m = location.hash.match(/^#join=([A-Za-z0-9]{10,40})(?:&n=([^&]*))?$/);
   if (!m) return;
   sessionStorage.setItem(JKEY, m[1]);
+  let name = ''; try { name = decodeURIComponent(m[2] || '').slice(0, 40); } catch {}
+  sessionStorage.setItem(JNAME, name);
   history.replaceState(null, '', location.pathname + location.search);
+  document.body.classList.add('invited'); // hide the example quotes until they decide
 }
+// Someone opened an invite link without being signed in: ask them to sign in first.
+function showInvite() {
+  const name = sessionStorage.getItem(JNAME);
+  $('#invTitle').textContent = name ? `You’re invited to “${name}”` : 'You’re invited to a shared folder';
+  document.body.classList.add('invited');
+  if (!$('#invdlg').open) $('#invdlg').showModal();
+}
+$('#invdlg').addEventListener('close', () => { if (!cloud.on) document.body.classList.remove('invited'); });
+$('#invdlg').addEventListener('click', ev => {
+  const a = ev.target.closest('[data-inv]')?.dataset.inv; if (!a) return;
+  if (a === 'google') { if (!cloud.ready) return toast('Still connecting. Try again in a moment.'); signInGoogle(); }
+  if (a === 'email') { $('#invdlg').close(); renderAccount('Sign in to join the shared folder you were invited to.'); $('#adlg').showModal(); }
+  if (a === 'later') { $('#invdlg').close(); document.body.classList.remove('invited'); }
+});
 async function joinFromLink() {
   const id = sessionStorage.getItem(JKEY); if (!id) return;
-  if (!cloud.on) { renderAccount('Sign in to join the shared folder you were invited to.'); $('#adlg').showModal(); return; }
-  sessionStorage.removeItem(JKEY);
+  if (!cloud.on) return showInvite();
+  sessionStorage.removeItem(JKEY); sessionStorage.removeItem(JNAME);
+  if ($('#invdlg').open) $('#invdlg').close();
+  document.body.classList.remove('invited');
   try {
     const ref = cloud.db.doc('playlists/' + id), d = await ref.get();
     if (!d.exists) { toast('That invite link doesn’t work anymore.'); return; }
     const p = d.data(), me = authorFields();
     if (!(p.members || []).includes(me.authorUid)) {
-      if (!confirm(`Join “${p.name}”? Everyone in it can see and add quotes.`)) return;
       await ref.update({ members: firebase.firestore.FieldValue.arrayUnion(me.authorUid), [`memberNames.${me.authorUid}`]: me.authorName });
       toast(`You joined “${p.name}”.`);
     }
@@ -3288,14 +3367,33 @@ $('#quickForm').onsubmit = ev => {
   ev.preventDefault();
   const text = $('#quickText').value.trim();
   if (!text) return;
-  const data = { kind: 'situation', folders: currentFolder && !isShared(currentFolder) ? [currentFolder] : [], text, who: '', where: '', date: '', context: '', wonder: '', reasons: [] };
   $('#quickText').value = '';
-  saveLog(data, null).then(fresh => {
-    toast(isShared(currentFolder) ? `Added to ${plName(currentFolder)}` : 'Logged.');
-    if (fresh) afterNewLog(fresh);
-  }).catch(err => cloudProblem('Couldn’t save that quote', err));
-  $('#quickText').focus();
+  openDialog(null, false, text); // ask quote or situation, offer the details, then add
 };
+/* ---------- Right after a quick log: is it a quote, and who said it? ---------- */
+let asking = null;
+function askQuote(e) {
+  asking = e;
+  $('#askText').textContent = e.text.length > 120 ? e.text.slice(0, 117) + '…' : e.text;
+  $('#askStep1').hidden = false; $('#askStep2').hidden = true; $('#askWho').value = '';
+  $('#askdlg').showModal();
+  setTimeout(() => $('#askYes').focus(), 50);
+}
+async function finishAsk(changes) {
+  const e = asking; asking = null;
+  if ($('#askdlg').open) $('#askdlg').close();
+  if (!e) return;
+  if (changes) { try { await saveLog(changes, e); Object.assign(e, changes); } catch (err) { cloudProblem('Couldn’t save who said it', err); } }
+  toast(isShared(currentFolder) ? `Added to ${plName(currentFolder)}` : 'Logged.');
+  afterNewLog(e);
+  $('#quickText').focus();
+}
+$('#askYes').onclick = () => { $('#askStep1').hidden = true; $('#askStep2').hidden = false; setTimeout(() => $('#askWho').focus(), 30); };
+$('#askNo').onclick = () => finishAsk(null);
+$('#askSave').onclick = () => finishAsk({ kind: 'quote', who: $('#askWho').value.trim().slice(0, 80) });
+$('#askSkip').onclick = () => finishAsk({ kind: 'quote', who: '' });
+$('#askWho').onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); $('#askSave').click(); } };
+$('#askdlg').addEventListener('close', () => { if (asking) finishAsk(null); });
 $('#brand').onclick = () => show('log');
 
 /* ---------- Viewer: a shared link (#v=…) shows just the animated piece ---------- */
